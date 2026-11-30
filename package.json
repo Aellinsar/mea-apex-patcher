@@ -13,7 +13,7 @@
     "lint": "tsc --noEmit",
     "test": "tsx --test tools/testCopyrightCleanliness.ts tools/testSeo.ts tools/testPatcherEngine.ts tools/testViteTunnelPlugin.ts tools/testBrowserE2E.ts",
     "test:e2e": "tsx --test tools/testBrowserE2E.ts",
-    "indexnow": "tsx tools/pingIndexNow.ts",
+    "indexnow": "node tools/pingIndexNow.ts",
     "build:pack": "tsx tools/buildPatchPack.ts",
     "patch:cli": "tsx tools/patchCli.ts"
   },
