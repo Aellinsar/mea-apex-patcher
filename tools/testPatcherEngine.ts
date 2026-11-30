@@ -238,6 +238,18 @@ test('bundlePatcher patches Module 2147 for 2-stage EA Help SSO even with auto:t
   const compAuto = captured.default({ auto: true });
   assert.equal(compAuto.ssoBootstrapped, false);
   assert.match(compAuto.state.url, /^https:\/\/accounts\.ea\.com\/connect\/auth\?client_id=origin_CE/);
+
+  // ERR_ABORTED during signin.ea.com -> 2FA redirect must NOT nuke the login WebView
+  let errorTriggered = false;
+  const compAbort = captured.default({
+    onLoginError: () => {
+      errorTriggered = true;
+    },
+  });
+  compAbort.onLoginError({
+    nativeEvent: { url: 'https://signin.ea.com/p/juno/login', code: -1, description: 'net::ERR_ABORTED' },
+  });
+  assert.equal(errorTriggered, false);
 });
 
 test('bundlePatcher patches Module 2226 to subtract Orbit clock skew', () => {
@@ -389,15 +401,15 @@ test('bundlePatcher patches Module 2182 for 401 propagation and mission error re
   assert.equal(dispatches.at(-1)?.data.response.status, 401);
 });
 
-test('bundlePatcher patches Module 2469 to fix state.result typo and await concurrency check', async () => {
+test('bundlePatcher patches Module 2469 to fix state.result typo, guard double-resolve, and finalize on Android Back unmount', async () => {
   const snippet =
     '__d(function(e,t,a,i){Object.defineProperty(i,"__esModule",{value:!0});' +
-    'var s=t(413),m=babelHelpers.interopRequireDefault(t(522)),_=babelHelpers.interopRequireDefault(t(428)),C=babelHelpers.interopRequireDefault(t(525)),A=babelHelpers.interopRequireDefault(t(2225)),G=babelHelpers.interopRequireDefault(t(2182));' +
-    'var W=function(){var e=this;this.componentDidMount=function(){C.default.addChangeListener(e.onMissionResolveError),A.default.addChangeListener(e.onMissionResolved,"finished_st_mission"),e.props.shouldResolve&&!e.state.results&&e.resolveMission()},' +
-    'this.resolveMission=function(){e.setState({resolving:!0},function(){var t=e.props.mission,a=m.default.getOrbitToken().sessionId;_.default.checkGameConcurrency(a,(0,s.convertToOrbitPlatform)(m.default.getActivePersonaPlatform())),G.default.finishSquadsMission(t.team.id,t.name,a)})}};' +
-    'i.default=function(props,state){var inst={props:props,state:state,setState:function(u,cb){cb&&cb()}};W.call(inst);return inst}},2469);';
+    'var s=t(413),S={hideNoAnimation:"hide"},m=babelHelpers.interopRequireDefault(t(522)),_=babelHelpers.interopRequireDefault(t(428)),C=babelHelpers.interopRequireDefault(t(525)),A=babelHelpers.interopRequireDefault(t(2225)),G=babelHelpers.interopRequireDefault(t(2182));' +
+    'var W=function(){var e=this;this.componentDidMount=function(){C.default.addChangeListener(e.onMissionResolveError),A.default.addChangeListener(e.onMissionResolved,"finished_st_mission"),e.props.shouldResolve&&!e.state.results&&e.resolveMission()},this.componentWillUnmount=function(){C.default.removeChangeListener(e.onMissionResolveError),A.default.removeChangeListener(e.onMissionResolved,"finished_st_mission")},this.resolveMission=function(){e.setState({resolving:!0},function(){var t=e.props.mission,a=m.default.getOrbitToken().sessionId;_.default.checkGameConcurrency(a,(0,s.convertToOrbitPlatform)(m.default.getActivePersonaPlatform())),G.default.finishSquadsMission(t.team.id,t.name,a)})},this.onMissionResolveError=function(){e.animation=S.hideNoAnimation},this.onMissionResolved=function(){var t=e.props.mission,a=A.default.getMissionResults(t.name);a&&e.setState({result:a,resolved:!0,resolving:!1})},this.onResolveFail=function(){e.setState({resolving:!1})},this.acceptResults=function(){var t=e.state.result;if(t){var a=m.default.getOrbitToken().sessionId;_.default.checkGameConcurrency(a,(0,s.convertToOrbitPlatform)(m.default.getActivePersonaPlatform())),G.default.viewedMissionResult(t.id),e.addCurrencies(),e.addRewards()}e.closeModal()}};' +
+    'i.default=function(props,state){var inst={props:props,state:state,addCurrencies(){},addRewards(){},closeModal(){},setState:function(u,cb){Object.assign(inst.state,u);cb&&cb()}};W.call(inst);return inst}},2469);';
 
   const events: string[] = [];
+  const viewedIds: string[] = [];
   const captured = runModuleInVm(patchModule2469(snippet), {
     413: { convertToOrbitPlatform: (p: string) => p },
     522: { getOrbitToken: () => ({ sessionId: 'sid-1' }), getActivePersonaPlatform: () => 'origin' },
@@ -408,27 +420,38 @@ test('bundlePatcher patches Module 2469 to fix state.result typo and await concu
         events.push('checkGameConcurrency:done');
       },
     },
-    525: { addChangeListener() {} },
-    2225: { addChangeListener() {} },
+    525: { addChangeListener() {}, removeChangeListener() {} },
+    2225: { addChangeListener() {}, removeChangeListener() {}, getMissionResults: () => ({ id: 'm1' }) },
     2182: {
       finishSquadsMission: () => {
         events.push('finishSquadsMission');
+      },
+      viewedMissionResult: (id: string) => {
+        viewedIds.push(id);
       },
     },
   });
 
   const modal = captured.default({ shouldResolve: true, mission: { team: { id: 't1' }, name: 'm1' } }, {});
   modal.componentDidMount();
+  // Concurrent duplicate resolveMission() call is ignored while in-flight
+  modal.resolveMission();
   await new Promise((resolve) => setTimeout(resolve, 25));
   assert.deepEqual(events, ['checkGameConcurrency:start', 'checkGameConcurrency:done', 'finishSquadsMission']);
 
+  // Simulate mission resolved then dismissed via Android Back (componentWillUnmount without acceptResults)
+  modal.onMissionResolved();
+  modal.componentWillUnmount();
+  assert.deepEqual(viewedIds, ['m1']);
+
   const alreadyResolved = captured.default(
     { shouldResolve: true, mission: { team: { id: 't1' }, name: 'm1' } },
-    { result: { id: 'existing' } },
+    { result: { id: 'existing' }, resolved: true },
   );
   alreadyResolved.componentDidMount();
   await new Promise((resolve) => setTimeout(resolve, 15));
-  assert.equal(events.length, 3);
+  assert.equal(events.filter((e) => e === 'finishSquadsMission').length, 1);
+  assert.equal(events.length, 5); // +2 concurrency events from _finalizeResult, 0 extra finishSquadsMission calls
 });
 
 test('bundlePatcher patches Module 2466 to refresh strike teams on AppState resume', () => {
