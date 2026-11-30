@@ -100,6 +100,20 @@ test('PatcherStore keeps signingKey and selectedFile structuredClone-safe across
   const cloned = structuredClone(req);
   assert.equal(cloned.type, 'patch');
   assert.deepEqual(cloned.signingKey, cloneSigningKeyMaterial(store.signingKey));
+
+  // Verify Save key / Load key (.json) cryptographic round-trip and tamper rejection
+  const exportedJson = store.serializeSigningKeyJson();
+  const store2 = new PatcherStore();
+  const imported = await store2.importSigningKeyJsonText(exportedJson);
+  assert.equal(imported.certSha256Hex, store.signingKey.certSha256Hex);
+  assert.deepEqual(store2.signingKey, cloneSigningKeyMaterial(store.signingKey));
+
+  const tampered = JSON.parse(exportedJson);
+  tampered.certSha256Hex = '0'.repeat(64);
+  await assert.rejects(
+    () => store2.importSigningKeyJsonText(JSON.stringify(tampered)),
+    /checksum does not match/,
+  );
 });
 
 function runModuleInVm(patchedCode: string, deps: Record<number, unknown> = {}): Record<string, any> {

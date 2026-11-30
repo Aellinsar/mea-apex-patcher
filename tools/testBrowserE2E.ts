@@ -262,19 +262,19 @@ test('Real headless Chrome E2E: built dist/ app validates files and patches APK 
     // Wait for React app + file input to mount
     for (let i = 0; i < 50; i++) {
       const ready = await cdp.evalJson<boolean>(
-        `Boolean(document.querySelector('input[type="file"]'))`,
+        `Boolean(document.querySelector('input[accept*=".apk"]'))`,
       );
       if (ready) break;
       await sleep(100);
     }
 
-    const setInputFile = async (filePath: string) => {
+    const setInputFile = async (filePath: string, selector = 'input[accept*=".apk"]') => {
       const doc = await cdp!.send('DOM.getDocument', { depth: 0 });
       const node = await cdp!.send('DOM.querySelector', {
         nodeId: doc.root.nodeId,
-        selector: 'input[type="file"]',
+        selector,
       });
-      assert.ok(node.nodeId, 'Could not locate <input type="file"> in DOM');
+      assert.ok(node.nodeId, `Could not locate ${selector} in DOM`);
       await cdp!.send('DOM.setFileInputFiles', {
         nodeId: node.nodeId,
         files: [filePath],
@@ -374,6 +374,7 @@ test('Real headless Chrome E2E: built dist/ app validates files and patches APK 
             blobInfo.size > 90_000_000,
             `Expected patched APK Blob > 90 MB, got ${blobInfo.size}`,
           );
+          assert.match(snap.bodyText, /Save Signing Key Backup \(\.json\)/);
           completed = true;
           break;
         }

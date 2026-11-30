@@ -1,4 +1,4 @@
-import { Check, CheckCircle2, Copy, Download, Loader2 } from 'lucide-react';
+import { Check, CheckCircle2, Copy, Download, KeyRound, Loader2 } from 'lucide-react';
 import { observer } from 'mobx-react-lite';
 import type { PatchStage } from '../patcher/types';
 import { patcherStore } from '../stores/PatcherStore';
@@ -24,6 +24,7 @@ export const PatchTelemetryPanel = observer(function PatchTelemetryPanel() {
     outputFilename,
     copiedField,
     copyText,
+    downloadSigningKey,
   } = patcherStore;
 
   const currentIdx = currentStage ? STAGES.findIndex((s) => s.id === currentStage) : -1;
@@ -95,7 +96,7 @@ export const PatchTelemetryPanel = observer(function PatchTelemetryPanel() {
       )}
 
       {patchResult && downloadUrl && (
-        <div className="mt-4 space-y-3 pt-1">
+        <div className="mt-4 space-y-2.5 pt-1">
           <a
             href={downloadUrl}
             download={outputFilename}
@@ -104,6 +105,19 @@ export const PatchTelemetryPanel = observer(function PatchTelemetryPanel() {
             <Download className="h-4 w-4" />
             Download Patched APK ({(patchResult.stats.outputSize / (1024 * 1024)).toFixed(1)} MiB)
           </a>
+
+          <button
+            type="button"
+            onClick={downloadSigningKey}
+            className="metal-pill inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2 text-xs font-medium text-[var(--text-silver)] transition hover:border-sky-400/40 hover:text-[var(--text-primary)] cursor-pointer"
+          >
+            <KeyRound className="h-3.5 w-3.5 text-sky-400" />
+            Save Signing Key Backup (.json)
+          </button>
+          <p className="px-0.5 text-[11px] leading-relaxed text-[var(--text-muted)]">
+            Save your key file alongside the APK. Browser storage is temporary, and loading this key later lets future
+            updates install over your app without uninstalling or logging back into EA.
+          </p>
 
           <div className="metal-well divide-y divide-[var(--border-subtle)] rounded-lg text-xs">
             <div className="flex items-center justify-between gap-2 px-3 py-2">

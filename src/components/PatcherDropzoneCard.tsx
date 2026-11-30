@@ -1,7 +1,9 @@
 import {
   AlertTriangle,
   CheckCircle2,
+  Download,
   FileArchive,
+  FolderOpen,
   RefreshCw,
   RotateCcw,
   Upload,
@@ -17,6 +19,7 @@ function formatMiB(bytes: number): string {
 
 export const PatcherDropzoneCard = observer(function PatcherDropzoneCard() {
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const keyInputRef = useRef<HTMLInputElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
 
   const {
@@ -25,10 +28,13 @@ export const PatcherDropzoneCard = observer(function PatcherDropzoneCard() {
     validation,
     signingKey,
     signingKeyBusy,
+    keyNotice,
     errorMessage,
     selectFile,
     startPatching,
     rotateSigningKey,
+    downloadSigningKey,
+    importSigningKeyFile,
     reset,
   } = patcherStore;
 
@@ -70,6 +76,18 @@ export const PatcherDropzoneCard = observer(function PatcherDropzoneCard() {
         className="hidden"
         onChange={(e) => {
           handleFiles(e.target.files);
+          e.target.value = '';
+        }}
+      />
+
+      <input
+        ref={keyInputRef}
+        type="file"
+        accept=".json,application/json"
+        className="hidden"
+        onChange={(e) => {
+          const f = e.target.files?.[0] ?? null;
+          void importSigningKeyFile(f);
           e.target.value = '';
         }}
       />
@@ -188,31 +206,59 @@ export const PatcherDropzoneCard = observer(function PatcherDropzoneCard() {
         </div>
       )}
 
-      <div className="mt-4 flex flex-col gap-3 border-t border-[var(--border-subtle)] pt-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
-          <span className="truncate">
-            Local signing key:{' '}
+      <div className="mt-4 space-y-3 border-t border-[var(--border-subtle)] pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
+          <div className="min-w-0">
+            <span>Signing key: </span>
             <code className="font-mono text-[11px] text-[var(--text-silver)]">
               {signingKey ? `${signingKey.certSha256Hex.slice(0, 12)}...` : 'initializing...'}
             </code>
-          </span>
-          <button
-            type="button"
-            disabled={signingKeyBusy || isBusy}
-            onClick={() => void rotateSigningKey()}
-            title="Generate a fresh local signing key (requires uninstalling any previously installed copy first)"
-            className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] text-[var(--text-secondary)] transition hover:bg-white/5 hover:text-[var(--text-primary)] disabled:opacity-40 cursor-pointer"
-          >
-            <RefreshCw className={`h-3 w-3 ${signingKeyBusy ? 'animate-spin' : ''}`} />
-            New key
-          </button>
+            {keyNotice && (
+              <span className="ml-2 text-[11px] text-sky-400">{keyNotice}</span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              disabled={!signingKey || signingKeyBusy || isBusy}
+              onClick={downloadSigningKey}
+              title="Download a .json backup of your signing key so future updates install without uninstalling"
+              className="metal-pill inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium text-[var(--text-silver)] transition hover:border-slate-500 hover:text-[var(--text-primary)] disabled:opacity-40 cursor-pointer"
+            >
+              <Download className="h-3 w-3" />
+              Save key
+            </button>
+
+            <button
+              type="button"
+              disabled={signingKeyBusy || isBusy}
+              onClick={() => keyInputRef.current?.click()}
+              title="Load a previously saved .json signing key backup"
+              className="metal-pill inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium text-[var(--text-silver)] transition hover:border-slate-500 hover:text-[var(--text-primary)] disabled:opacity-40 cursor-pointer"
+            >
+              <FolderOpen className="h-3 w-3" />
+              Load key
+            </button>
+
+            <button
+              type="button"
+              disabled={signingKeyBusy || isBusy}
+              onClick={() => void rotateSigningKey(true)}
+              title="Generate a fresh signing key (requires uninstalling any previously installed copy first)"
+              className="inline-flex items-center gap-1 rounded px-1.5 py-1 text-[11px] text-[var(--text-secondary)] transition hover:bg-white/5 hover:text-[var(--text-primary)] disabled:opacity-40 cursor-pointer"
+            >
+              <RefreshCw className={`h-3 w-3 ${signingKeyBusy ? 'animate-spin' : ''}`} />
+              New
+            </button>
+          </div>
         </div>
 
         <button
           type="button"
           disabled={!validation?.valid || isBusy}
           onClick={() => void startPatching()}
-          className="btn-remnant inline-flex min-h-10 sm:min-h-9 w-full sm:w-auto items-center justify-center rounded-lg px-4 py-2 text-sm font-medium cursor-pointer"
+          className="btn-remnant inline-flex min-h-10 w-full items-center justify-center rounded-lg px-4 py-2 text-sm font-medium cursor-pointer"
         >
           {status === 'patching' ? 'Patching...' : status === 'done' ? 'Rebuild APK' : 'Patch APK'}
         </button>

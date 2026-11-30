@@ -28,14 +28,14 @@ Zero APK files, zero BioWare art/strings, and zero EA game bytecode are hosted i
 3. **Install on Android 14-17 (Play Protect Note)**
    Open the downloaded `.apk` on your Android phone or tablet, or install over USB/Wi-Fi debugging with `adb install -r MassEffect_APEX_HQ_1.18.1_arm64_patched.apk`.
    - **Google Play Protect Prompt**: Because the patched APK is signed locally in your browser rather than by EA's Play Store release key, Play Protect may display **"Unrecognized app developer"** on first install. Tap **More details -> Install anyway** to complete installation.
-   - If you previously installed a copy of APEX HQ signed with a different certificate, uninstall the old copy first before installing the newly signed APK.
+   - If you previously installed a copy of APEX HQ signed with a different certificate, uninstall the old copy first before installing the newly signed APK (if your device uses Android Private Space or a Work Profile, use **Settings -> Apps -> APEX HQ -> ⋮ -> Uninstall for all users**).
 
-## Browser-Local Signing Key Persistence
+## Signing Key Backup (`Save key` / `Load key`)
 
-On first visit, the patcher generates a dedicated `RSA-2048` (`SHA-256`) signing certificate via WebCrypto and stores it locally in your browser's `localStorage` (`mea_patcher_signing_key_v1`).
+On first visit, the patcher generates a local `RSA-2048` (`SHA-256`) signing certificate via WebCrypto and caches it in `localStorage` (`mea_patcher_signing_key_v1`).
 
-- Re-patching a future build in the same browser profile reuses the same local signing certificate, allowing seamless in-place updates (`adb install -r` or tapping the updated `.apk`) without uninstalling the app or losing your EA sign-in session.
-- Clearing site data, using private/incognito browsing, switching browsers, or clicking **New Key** generates a fresh certificate (which requires uninstalling any previously installed build before sideloading).
+- **Always save a `.json` backup**: Browser storage is temporary and will be cleared if you wipe site data, use private/incognito browsing, or switch devices. Click **Save key** (or **Save Signing Key Backup (.json)** after patching) and keep that file alongside your APK.
+- **Seamless future updates**: Whenever you patch a newer update later (even on another computer or phone), click **Load key** and select your saved `.json` file before patching so Android installs the update cleanly in place without uninstalling or losing your EA login session.
 
 ## How It Works (Zero Proprietary Bytes Hosted)
 

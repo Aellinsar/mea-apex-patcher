@@ -1,5 +1,9 @@
 import { makeAutoObservable, observable, runInAction } from 'mobx';
-import { generateSigningKey, validateSigningKeyMaterial } from '../patcher/apkSigner';
+import {
+  generateSigningKey,
+  validateSigningKeyMaterial,
+  verifySigningKeyMaterial,
+} from '../patcher/apkSigner';
 import { validateInputApk } from '../patcher/apkValidator';
 import type {
   ApkValidationResult,
@@ -65,6 +69,7 @@ export class PatcherStore {
 
   signingKey: SigningKeyMaterial | null = null;
   signingKeyBusy = false;
+  keyNotice: string | null = null;
 
   currentStage: PatchStage | null = null;
   progressPercent = 0;
@@ -81,13 +86,14 @@ export class PatcherStore {
 
   private activeWorker: Worker | null = null;
   private copiedTimer: ReturnType<typeof setTimeout> | null = null;
+  private keyNoticeTimer: ReturnType<typeof setTimeout> | null = null;
   private elapsedTimer: ReturnType<typeof setInterval> | null = null;
   private patchStartedAtMs = 0;
 
   constructor() {
     makeAutoObservable<
       PatcherStore,
-      'activeWorker' | 'copiedTimer' | 'elapsedTimer' | 'patchStartedAtMs'
+      'activeWorker' | 'copiedTimer' | 'keyNoticeTimer' | 'elapsedTimer' | 'patchStartedAtMs'
     >(
       this,
       {
@@ -97,6 +103,7 @@ export class PatcherStore {
         patchResult: observable.ref,
         activeWorker: false,
         copiedTimer: false,
+        keyNoticeTimer: false,
         elapsedTimer: false,
         patchStartedAtMs: false,
       },
@@ -107,6 +114,25 @@ export class PatcherStore {
 
   setProvenanceModalOpen(open: boolean) {
     this.isProvenanceModalOpen = open;
+  }
+
+  private flashKeyNotice(msg: string) {
+    this.keyNotice = msg;
+    if (this.keyNoticeTimer) clearTimeout(this.keyNoticeTimer);
+    this.keyNoticeTimer = setTimeout(() => {
+      runInAction(() => {
+        if (this.keyNotice === msg) this.keyNotice = null;
+      });
+    }, 3200);
+  }
+
+  private persistSigningKeyToStorage(key: SigningKeyMaterial | null) {
+    if (!key || typeof window === 'undefined') return;
+    try {
+      window.localStorage.setItem(SIGNING_KEY_STORAGE_KEY, JSON.stringify(key));
+    } catch {
+      // Private browsing or storage disabled
+    }
   }
 
   async copyText(fieldKey: string, value: string) {
@@ -146,7 +172,7 @@ export class PatcherStore {
     await this.rotateSigningKey();
   }
 
-  async rotateSigningKey() {
+  async rotateSigningKey(announce = false) {
     if (this.signingKeyBusy || this.status === 'patching') return;
     this.signingKeyBusy = true;
     try {
@@ -154,18 +180,78 @@ export class PatcherStore {
       runInAction(() => {
         this.signingKey = next;
         this.signingKeyBusy = false;
-      });
-      if (next && typeof window !== 'undefined') {
-        try {
-          window.localStorage.setItem(SIGNING_KEY_STORAGE_KEY, JSON.stringify(next));
-        } catch {
-          // Private browsing or quota full
+        if (announce && next) {
+          this.flashKeyNotice(`Generated new key (${next.certSha256Hex.slice(0, 8)}...)`);
         }
-      }
+      });
+      this.persistSigningKeyToStorage(next);
     } catch (err) {
       runInAction(() => {
         this.signingKeyBusy = false;
         this.errorMessage = `Failed to initialize WebCrypto signing key: ${err instanceof Error ? err.message : String(err)}`;
+      });
+    }
+  }
+
+  serializeSigningKeyJson(): string {
+    const plain = cloneSigningKeyMaterial(this.signingKey);
+    if (!plain) {
+      throw new Error('Signing key is not initialized yet.');
+    }
+    return `${JSON.stringify(plain, null, 2)}\n`;
+  }
+
+  get signingKeyFilename(): string {
+    const prefix = this.signingKey ? this.signingKey.certSha256Hex.slice(0, 8) : 'local';
+    return `apex-hq-signing-key-${prefix}.json`;
+  }
+
+  downloadSigningKey() {
+    if (!this.signingKey || typeof document === 'undefined') return;
+    const json = this.serializeSigningKeyJson();
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = this.signingKeyFilename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    this.flashKeyNotice(`Saved ${this.signingKeyFilename}`);
+  }
+
+  async importSigningKeyJsonText(jsonText: string): Promise<SigningKeyMaterial> {
+    let raw: unknown;
+    try {
+      raw = JSON.parse(jsonText);
+    } catch {
+      throw new Error('Selected key file is not valid JSON.');
+    }
+    const verified = cloneSigningKeyMaterial(await verifySigningKeyMaterial(raw))!;
+    runInAction(() => {
+      this.signingKey = verified;
+      this.errorMessage = null;
+      this.flashKeyNotice(`Loaded key ${verified.certSha256Hex.slice(0, 8)}...`);
+    });
+    this.persistSigningKeyToStorage(verified);
+    return verified;
+  }
+
+  async importSigningKeyFile(file: File | null) {
+    if (!file || this.signingKeyBusy || this.status === 'patching') return;
+    this.signingKeyBusy = true;
+    try {
+      const text = await file.text();
+      await this.importSigningKeyJsonText(text);
+    } catch (err) {
+      runInAction(() => {
+        this.errorMessage =
+          err instanceof Error ? err.message : 'Unable to load signing key file.';
+      });
+    } finally {
+      runInAction(() => {
+        this.signingKeyBusy = false;
       });
     }
   }
@@ -338,6 +424,7 @@ export class PatcherStore {
             this.status = 'done';
             this.progressMessage = `Completed in ${(totalWallMs / 1000).toFixed(2)}s`;
           });
+          this.persistSigningKeyToStorage(this.signingKey);
           this.terminateWorker();
         } else if (msg.type === 'error') {
           runInAction(() => {

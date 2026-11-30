@@ -217,6 +217,9 @@ export function validateSigningKeyMaterial(raw: unknown): SigningKeyMaterial | n
     obj.version !== 1 ||
     typeof obj.commonName !== 'string' ||
     typeof obj.serialHex !== 'string' ||
+    !/^[0-9a-f]{2,40}$/i.test(obj.serialHex) ||
+    typeof obj.notBefore !== 'string' ||
+    typeof obj.notAfter !== 'string' ||
     typeof obj.pkcs8Base64 !== 'string' ||
     typeof obj.spkiBase64 !== 'string' ||
     typeof obj.certDerBase64 !== 'string' ||
@@ -226,6 +229,79 @@ export function validateSigningKeyMaterial(raw: unknown): SigningKeyMaterial | n
     return null;
   }
   return obj as unknown as SigningKeyMaterial;
+}
+
+/**
+ * Cryptographically verify an imported SigningKeyMaterial JSON payload via WebCrypto
+ * (validates PKCS#8 private key, SPKI public key, test signature, and X.509 cert SHA-256).
+ */
+export async function verifySigningKeyMaterial(raw: unknown): Promise<SigningKeyMaterial> {
+  const parsed = validateSigningKeyMaterial(raw);
+  if (!parsed) {
+    throw new Error('Selected file is not a valid APEX HQ signing key (.json).');
+  }
+
+  let pkcs8: Uint8Array;
+  let spki: Uint8Array;
+  let certDer: Uint8Array;
+  try {
+    pkcs8 = base64ToBytes(parsed.pkcs8Base64);
+    spki = base64ToBytes(parsed.spkiBase64);
+    certDer = base64ToBytes(parsed.certDerBase64);
+  } catch {
+    throw new Error('Signing key file contains corrupted Base64 key data.');
+  }
+
+  const subtle = getSubtle();
+  let privKey: CryptoKey;
+  let pubKey: CryptoKey;
+  try {
+    privKey = await subtle.importKey(
+      'pkcs8',
+      toArrayBuffer(pkcs8),
+      { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+      false,
+      ['sign'],
+    );
+    pubKey = await subtle.importKey(
+      'spki',
+      toArrayBuffer(spki),
+      { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+      false,
+      ['verify'],
+    );
+  } catch {
+    throw new Error('Signing key file contains an invalid RSA-2048 keypair.');
+  }
+
+  const probe = UTF8_ENCODER.encode('mea-apex-key-check');
+  const sig = await subtle.sign('RSASSA-PKCS1-v1_5', privKey, toArrayBuffer(probe));
+  const ok = await subtle.verify('RSASSA-PKCS1-v1_5', pubKey, sig, toArrayBuffer(probe));
+  if (!ok) {
+    throw new Error('Signing key file private and public keys do not match.');
+  }
+
+  const actualCertSha = bytesToHex(await sha256Bytes(certDer));
+  const actualSpkiSha = bytesToHex(await sha256Bytes(spki));
+  if (
+    actualCertSha !== parsed.certSha256Hex.toLowerCase() ||
+    actualSpkiSha !== parsed.spkiSha256Hex.toLowerCase()
+  ) {
+    throw new Error('Signing key certificate checksum does not match file metadata.');
+  }
+
+  return {
+    version: 1,
+    commonName: parsed.commonName,
+    serialHex: parsed.serialHex.toLowerCase(),
+    notBefore: parsed.notBefore,
+    notAfter: parsed.notAfter,
+    pkcs8Base64: parsed.pkcs8Base64,
+    spkiBase64: parsed.spkiBase64,
+    certDerBase64: parsed.certDerBase64,
+    certSha256Hex: actualCertSha,
+    spkiSha256Hex: actualSpkiSha,
+  };
 }
 
 export interface SignableZipItem {
