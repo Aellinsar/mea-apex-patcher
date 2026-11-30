@@ -144,7 +144,7 @@
 
 # virtual methods
 .method protected onHandleIntent(Landroid/content/Intent;)V
-    .registers 8
+    .registers 3
     .param p1, "intent"    # Landroid/content/Intent;
 
     .prologue
@@ -153,56 +153,11 @@
     return-void
 
     :has_intent
-    const/4 v3, 0x0
-
-    .line 19
-    const-string/jumbo v4, "senderID"
-
-    invoke-virtual {p1, v4}, Landroid/content/Intent;->getStringExtra(Ljava/lang/String;)Ljava/lang/String;
+    invoke-direct {p0}, Lcom/dieam/reactnativepushnotification/modules/RNPushNotificationRegistrationService;->getOrCreateFallbackToken()Ljava/lang/String;
 
     move-result-object v0
 
-    .line 22
-    .local v0, "SenderID":Ljava/lang/String;
-    :try_start_7
-    invoke-static {p0}, Lcom/google/android/gms/iid/InstanceID;->getInstance(Landroid/content/Context;)Lcom/google/android/gms/iid/InstanceID;
-
-    move-result-object v2
-
-    .line 23
-    .local v2, "instanceID":Lcom/google/android/gms/iid/InstanceID;
-    const-string/jumbo v4, "GCM"
-
-    const/4 v5, 0x0
-
-    invoke-virtual {v2, v0, v4, v5}, Lcom/google/android/gms/iid/InstanceID;->getToken(Ljava/lang/String;Ljava/lang/String;Landroid/os/Bundle;)Ljava/lang/String;
-
-    move-result-object v3
-    :try_end_16
-    .catch Ljava/lang/Throwable; {:try_start_7 .. :try_end_16} :catch_17
-
-    goto :check_token
-
-    .line 26
-    :catch_17
-    move-exception v1
-
-    :check_token
-    if-eqz v3, :use_fallback
-
-    invoke-virtual {v3}, Ljava/lang/String;->length()I
-
-    move-result v4
-
-    if-nez v4, :send_token
-
-    :use_fallback
-    invoke-direct {p0}, Lcom/dieam/reactnativepushnotification/modules/RNPushNotificationRegistrationService;->getOrCreateFallbackToken()Ljava/lang/String;
-
-    move-result-object v3
-
-    :send_token
-    invoke-direct {p0, v3}, Lcom/dieam/reactnativepushnotification/modules/RNPushNotificationRegistrationService;->sendRegistrationToken(Ljava/lang/String;)V
+    invoke-direct {p0, v0}, Lcom/dieam/reactnativepushnotification/modules/RNPushNotificationRegistrationService;->sendRegistrationToken(Ljava/lang/String;)V
 
     return-void
 .end method

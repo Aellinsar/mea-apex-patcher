@@ -236,6 +236,16 @@ const MODULE_74_SPECS: readonly ModuleReplacementSpec[] = [
   },
 ];
 
+const MODULE_420_SPECS: readonly ModuleReplacementSpec[] = [
+  {
+    label: 'noopRetiredGoogleAnalyticsNativeBridge',
+    target:
+      'var i=g(39),l=i.NativeModules.GoogleTagManagerBridge,d=i.NativeModules.GoogleAnalyticsBridge;a.GoogleTagManagerBridge=l,a.GoogleAnalyticsBridge=d',
+    replacement:
+      'var _noop=function(){},_pFalse=function(){return Promise.resolve(!1)},l={openContainerWithId:_pFalse,booleanForKey:_pFalse,stringForKey:function(){return Promise.resolve("")},doubleForKey:function(){return Promise.resolve(0)},pushDataLayerEvent:_pFalse},d={nativeTrackerId:null,setOptOut:_noop,setDispatchInterval:_noop,setDryRun:_noop,trackScreenView:_noop,trackCampaignFromUrl:_noop,trackEvent:_noop,trackScreenViewWithCustomDimensionValues:_noop,trackEventWithCustomDimensionValues:_noop,trackEventWithCustomDimensionAndMetricValues:_noop,trackTiming:_noop,trackPurchaseEvent:_noop,trackMultiProductsPurchaseEvent:_noop,trackMultiProductsPurchaseEventWithCustomDimensionValues:_noop,trackException:_noop,setUser:_noop,setClient:_noop,allowIDFA:_noop,trackSocialInteraction:_noop,setTrackUncaughtExceptions:_noop,setAppName:_noop,setAppVersion:_noop,setAnonymizeIp:_noop,setSamplingRate:_noop,setCurrency:_noop,createNewSession:_noop};a.GoogleTagManagerBridge=l,a.GoogleAnalyticsBridge=d',
+  },
+];
+
 const MODULE_2160_SPECS: readonly ModuleReplacementSpec[] = [
   {
     label: 'constrainedImageRecomputeOnPropsChange',
@@ -261,6 +271,7 @@ const MODULE_PATCH_SPECS: readonly ModulePatchSpec[] = [
   { moduleId: 45, moduleName: 'StyleSheetRegistry', replacements: MODULE_45_SPECS },
   { moduleId: 72, moduleName: 'StyleSheet', replacements: MODULE_72_SPECS },
   { moduleId: 74, moduleName: 'Dimensions', replacements: MODULE_74_SPECS },
+  { moduleId: 420, moduleName: 'GoogleAnalyticsBridge', replacements: MODULE_420_SPECS },
   { moduleId: 2135, moduleName: 'SettingsActions', replacements: MODULE_2135_SPECS },
   { moduleId: 2147, moduleName: 'LoginScreen', replacements: MODULE_2147_SPECS },
   { moduleId: 2159, moduleName: 'Onboarding', replacements: MODULE_2159_SPECS },
@@ -309,6 +320,14 @@ function applyModuleSpecs(
  */
 export function patchModule0(line: string): string {
   return applyModuleSpecs(line, 0, MODULE_0_SPECS);
+}
+
+/**
+ * Patch GoogleAnalyticsBridge (Module 420) so retired 2017 Universal Analytics calls
+ * stay no-ops in JS instead of triggering pre-API-34 GMS PendingIntent/registerReceiver crashes.
+ */
+export function patchModule420(line: string): string {
+  return applyModuleSpecs(line, 420, MODULE_420_SPECS);
 }
 
 /**

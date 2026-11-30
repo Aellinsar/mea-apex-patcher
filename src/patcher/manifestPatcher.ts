@@ -14,9 +14,11 @@ const TYPE_INT_BOOLEAN = 0x12;
 
 const ATTR_NAME = 0x01010003;
 const ATTR_ENABLED = 0x0101000e;
+const ATTR_EXPORTED = 0x01010010;
 const ATTR_SCREEN_ORIENTATION = 0x0101001e;
 const ATTR_CONFIG_CHANGES = 0x0101001f;
 const ATTR_VALUE = 0x01010024;
+const ATTR_SCHEME = 0x01010027;
 const ATTR_MIN_SDK_VERSION = 0x0101020c;
 const ATTR_VERSION_CODE = 0x0101021b;
 const ATTR_VERSION_NAME = 0x0101021c;
@@ -29,6 +31,16 @@ const ATTR_RESIZEABLE_ACTIVITY = 0x010104f6;
 const FLOAT_3_0_BITS = 0x40400000;
 const MAIN_ACTIVITY_CLASS = 'com.ea.gp.masseffectandromedacompanion.MainActivity';
 const INSTABUG_RECEIVER_CLASS = 'com.instabug.library.network.InstabugNetworkReceiver';
+const ANALYTICS_RECEIVER_CLASS = 'com.google.android.gms.analytics.AnalyticsReceiver';
+const ANALYTICS_SERVICE_CLASS = 'com.google.android.gms.analytics.AnalyticsService';
+const CAMPAIGN_RECEIVER_CLASS = 'com.google.android.gms.analytics.CampaignTrackingReceiver';
+const DISABLED_COMPONENT_CLASSES = new Set([
+  INSTABUG_RECEIVER_CLASS,
+  ANALYTICS_RECEIVER_CLASS,
+  ANALYTICS_SERVICE_CLASS,
+  CAMPAIGN_RECEIVER_CLASS,
+]);
+const COMPONENT_TAGS = new Set(['activity', 'activity-alias', 'service', 'receiver']);
 const UTF16_DECODER = new TextDecoder('utf-16le');
 
 interface ParsedAttr {
@@ -431,14 +443,15 @@ export function readManifestSummary(manifestBuf: Uint8Array): ParsedManifestSumm
 
 /**
  * Patch binary AndroidManifest.xml (AXML):
- *  - Set android:minSdkVersion = 21 and android:targetSdkVersion = 28
- *  - Declare android.permission.POST_NOTIFICATIONS
+ *  - Set android:minSdkVersion = 21 and android:targetSdkVersion = 34 (clears Play Protect legacy SDK block while avoiding API 35 mandatory edge-to-edge inset overlap)
+ *  - Declare android.permission.POST_NOTIFICATIONS and <queries> http/https VIEW intents (API 30+ package visibility)
+ *  - Set explicit android:exported on all components with <intent-filter> (API 31+ manifest requirement)
  *  - Set android:resizeable="true" on <supports-screens> and android:resizeableActivity="true" on <application>
  *  - Unlock MainActivity static portrait orientation for full-size tablet windows (phones lock in ReactActivity)
  *  - Raise android.max_aspect meta-data from 2.1 to 3.0
  *  - Set android:usesCleartextTraffic="true" on <application>
  *  - Add <uses-library android:name="org.apache.http.legacy" android:required="false" />
- *  - Set android:enabled="false" on com.instabug.library.network.InstabugNetworkReceiver
+ *  - Disable retired InstabugNetworkReceiver and Google Analytics receivers/services
  */
 export function patchAndroidManifest(origBuf: Uint8Array): Uint8Array {
   const parsed = parseAxmlContainers(origBuf);
@@ -449,6 +462,12 @@ export function patchAndroidManifest(origBuf: Uint8Array): Uint8Array {
   const newAttrDefs: Array<{ name: string; resId: number }> = [];
   if (!nextResIds.includes(ATTR_ENABLED)) {
     newAttrDefs.push({ name: 'enabled', resId: ATTR_ENABLED });
+  }
+  if (!nextResIds.includes(ATTR_EXPORTED)) {
+    newAttrDefs.push({ name: 'exported', resId: ATTR_EXPORTED });
+  }
+  if (!nextResIds.includes(ATTR_SCHEME)) {
+    newAttrDefs.push({ name: 'scheme', resId: ATTR_SCHEME });
   }
   if (!nextResIds.includes(ATTR_RESIZEABLE)) {
     newAttrDefs.push({ name: 'resizeable', resId: ATTR_RESIZEABLE });
@@ -485,12 +504,21 @@ export function patchAndroidManifest(origBuf: Uint8Array): Uint8Array {
   const idxAndroidNs = ensureString('http://schemas.android.com/apk/res/android');
   const idxUsesPermission = ensureString('uses-permission');
   const idxPostNotif = ensureString('android.permission.POST_NOTIFICATIONS');
+  const idxQueries = ensureString('queries');
+  const idxIntent = ensureString('intent');
+  const idxAction = ensureString('action');
+  const idxData = ensureString('data');
+  const idxViewAction = ensureString('android.intent.action.VIEW');
+  const idxHttpsScheme = ensureString('https');
+  const idxHttpScheme = ensureString('http');
   const idxUsesLibrary = ensureString('uses-library');
   const idxApacheLegacy = ensureString('org.apache.http.legacy');
 
   const idxAttrEnabled = nextResIds.indexOf(ATTR_ENABLED);
+  const idxAttrExported = nextResIds.indexOf(ATTR_EXPORTED);
   const idxAttrName = nextResIds.indexOf(ATTR_NAME);
   const idxAttrValue = nextResIds.indexOf(ATTR_VALUE);
+  const idxAttrScheme = nextResIds.indexOf(ATTR_SCHEME);
   const idxAttrScreenOrientation = nextResIds.indexOf(ATTR_SCREEN_ORIENTATION);
   const idxAttrConfigChanges = nextResIds.indexOf(ATTR_CONFIG_CHANGES);
   const idxAttrResizeable = nextResIds.indexOf(ATTR_RESIZEABLE);
@@ -499,7 +527,9 @@ export function patchAndroidManifest(origBuf: Uint8Array): Uint8Array {
   const idxAttrResizeableActivity = nextResIds.indexOf(ATTR_RESIZEABLE_ACTIVITY);
   if (
     idxAttrEnabled === -1 ||
+    idxAttrExported === -1 ||
     idxAttrName === -1 ||
+    idxAttrScheme === -1 ||
     idxAttrResizeable === -1 ||
     idxAttrRequired === -1 ||
     idxAttrCleartext === -1 ||
@@ -512,6 +542,34 @@ export function patchAndroidManifest(origBuf: Uint8Array): Uint8Array {
     remapXmlChunkStringRefs(c, oldResCount, insertCount),
   );
 
+  // Identify every <activity>, <activity-alias>, <service>, or <receiver> chunk that encloses an <intent-filter>.
+  const intentFilteredComponentChunkIndices = new Set<number>();
+  const openComponentStack: Array<{ tag: string; chunkIndex: number }> = [];
+  for (let i = 0; i < remappedChunks.length; i++) {
+    const c = remappedChunks[i];
+    const cDv = viewOf(c);
+    const cType = cDv.getUint16(0, true);
+    if (cType === CHUNK_XML_START_ELEMENT) {
+      const tag = strings[cDv.getInt32(20, true)] ?? '';
+      if (COMPONENT_TAGS.has(tag)) {
+        openComponentStack.push({ tag, chunkIndex: i });
+      } else if (tag === 'intent-filter' && openComponentStack.length > 0) {
+        intentFilteredComponentChunkIndices.add(
+          openComponentStack[openComponentStack.length - 1].chunkIndex,
+        );
+      }
+    } else if (cType === CHUNK_XML_END_ELEMENT) {
+      const tag = strings[cDv.getInt32(20, true)] ?? '';
+      if (
+        COMPONENT_TAGS.has(tag) &&
+        openComponentStack.length > 0 &&
+        openComponentStack[openComponentStack.length - 1].tag === tag
+      ) {
+        openComponentStack.pop();
+      }
+    }
+  }
+
   let patchedMinSdk = false;
   let patchedTargetSdk = false;
   let insertedPostNotif = false;
@@ -521,8 +579,8 @@ export function patchAndroidManifest(origBuf: Uint8Array): Uint8Array {
   let disabledInstabugReceiver = false;
 
   const outChunks: Uint8Array[] = [];
-  for (const rawChunk of remappedChunks) {
-    let chunk = rawChunk;
+  for (let chunkIdx = 0; chunkIdx < remappedChunks.length; chunkIdx++) {
+    let chunk = remappedChunks[chunkIdx];
     const dv = viewOf(chunk);
     const type = dv.getUint16(0, true);
 
@@ -544,7 +602,7 @@ export function patchAndroidManifest(origBuf: Uint8Array): Uint8Array {
             patchedMinSdk = true;
           } else if (resId === ATTR_TARGET_SDK_VERSION) {
             dv.setUint8(aOff + 15, TYPE_INT_DEC);
-            dv.setInt32(aOff + 16, 28, true);
+            dv.setInt32(aOff + 16, 34, true);
             patchedTargetSdk = true;
           }
         }
@@ -644,25 +702,67 @@ export function patchAndroidManifest(origBuf: Uint8Array): Uint8Array {
         continue;
       }
 
-      if (elemName === 'activity') {
+      if (COMPONENT_TAGS.has(elemName)) {
         const attrs = readElementAttrs(chunk);
         const nameAttr = attrs.find((a) => a.nameIdx === idxAttrName);
-        const activityClass =
+        const compClass =
           nameAttr && nameAttr.dataType === TYPE_STRING ? strings[nameAttr.data] : '';
-        if (activityClass === MAIN_ACTIVITY_CLASS) {
+        const hasIntentFilter = intentFilteredComponentChunkIndices.has(chunkIdx);
+        const isMainActivity = elemName === 'activity' && compClass === MAIN_ACTIVITY_CLASS;
+        const shouldDisable = DISABLED_COMPONENT_CLASSES.has(compClass);
+        const hasExportedAttr = attrs.some((a) => a.nameIdx === idxAttrExported);
+
+        if (isMainActivity || shouldDisable || (hasIntentFilter && !hasExportedAttr)) {
           const lineNumber = dv.getUint32(8, true);
           const comment = dv.getInt32(12, true);
           const ns = dv.getInt32(16, true);
           const nameIdx = dv.getInt32(20, true);
-          const nextAttrs = (
-            idxAttrScreenOrientation === -1
-              ? attrs
-              : attrs.filter((a) => a.nameIdx !== idxAttrScreenOrientation)
-          ).map((a) =>
-            idxAttrConfigChanges !== -1 && a.nameIdx === idxAttrConfigChanges
-              ? { ...a, data: a.data | 0x0080 | 0x0100 | 0x0400 | 0x0800 }
-              : a,
-          );
+          let nextAttrs = [...attrs];
+
+          if (isMainActivity) {
+            if (idxAttrScreenOrientation !== -1) {
+              nextAttrs = nextAttrs.filter((a) => a.nameIdx !== idxAttrScreenOrientation);
+            }
+            nextAttrs = nextAttrs.map((a) =>
+              idxAttrConfigChanges !== -1 && a.nameIdx === idxAttrConfigChanges
+                ? { ...a, data: a.data | 0x0080 | 0x0100 | 0x0400 | 0x0800 }
+                : a,
+            );
+            nextAttrs = nextAttrs.filter((a) => a.nameIdx !== idxAttrExported);
+            nextAttrs.push({
+              ns: idxAndroidNs,
+              nameIdx: idxAttrExported,
+              rawValue: -1,
+              dataType: TYPE_INT_BOOLEAN,
+              data: -1,
+            });
+            patchedMainActivity = true;
+          } else {
+            if (shouldDisable) {
+              nextAttrs = nextAttrs.filter((a) => a.nameIdx !== idxAttrEnabled);
+              nextAttrs.push({
+                ns: idxAndroidNs,
+                nameIdx: idxAttrEnabled,
+                rawValue: -1,
+                dataType: TYPE_INT_BOOLEAN,
+                data: 0,
+              });
+              if (compClass === INSTABUG_RECEIVER_CLASS) {
+                disabledInstabugReceiver = true;
+              }
+            }
+            if (shouldDisable || (hasIntentFilter && !hasExportedAttr)) {
+              nextAttrs = nextAttrs.filter((a) => a.nameIdx !== idxAttrExported);
+              nextAttrs.push({
+                ns: idxAndroidNs,
+                nameIdx: idxAttrExported,
+                rawValue: -1,
+                dataType: TYPE_INT_BOOLEAN,
+                data: 0,
+              });
+            }
+          }
+
           chunk = makeStartElementChunk({
             lineNumber,
             comment,
@@ -672,7 +772,6 @@ export function patchAndroidManifest(origBuf: Uint8Array): Uint8Array {
             resIds: nextResIds,
           });
           outChunks.push(chunk);
-          patchedMainActivity = true;
           continue;
         }
       }
@@ -707,38 +806,6 @@ export function patchAndroidManifest(origBuf: Uint8Array): Uint8Array {
           continue;
         }
       }
-
-      if (elemName === 'receiver') {
-        const attrs = readElementAttrs(chunk);
-        const nameAttr = attrs.find((a) => a.nameIdx === idxAttrName);
-        const receiverClass =
-          nameAttr && nameAttr.dataType === TYPE_STRING ? strings[nameAttr.data] : '';
-        if (receiverClass === INSTABUG_RECEIVER_CLASS) {
-          const lineNumber = dv.getUint32(8, true);
-          const comment = dv.getInt32(12, true);
-          const ns = dv.getInt32(16, true);
-          const nameIdx = dv.getInt32(20, true);
-          const nextAttrs = attrs.filter((a) => a.nameIdx !== idxAttrEnabled);
-          nextAttrs.push({
-            ns: idxAndroidNs,
-            nameIdx: idxAttrEnabled,
-            rawValue: -1,
-            dataType: TYPE_INT_BOOLEAN,
-            data: 0,
-          });
-          chunk = makeStartElementChunk({
-            lineNumber,
-            comment,
-            ns,
-            nameIdx,
-            attrs: nextAttrs,
-            resIds: nextResIds,
-          });
-          outChunks.push(chunk);
-          disabledInstabugReceiver = true;
-          continue;
-        }
-      }
     }
 
     outChunks.push(chunk);
@@ -747,6 +814,55 @@ export function patchAndroidManifest(origBuf: Uint8Array): Uint8Array {
       const elemName = strings[dv.getInt32(20, true)] ?? '';
       if (elemName === 'uses-sdk') {
         const lineNumber = dv.getUint32(8, true) + 1;
+        const makeSchemeQueryIntent = (schemeStrIdx: number): Uint8Array[] => [
+          makeStartElementChunk({
+            lineNumber,
+            nameIdx: idxIntent,
+            attrs: [],
+            resIds: nextResIds,
+          }),
+          makeStartElementChunk({
+            lineNumber,
+            nameIdx: idxAction,
+            attrs: [
+              {
+                ns: idxAndroidNs,
+                nameIdx: idxAttrName,
+                rawValue: idxViewAction,
+                dataType: TYPE_STRING,
+                data: idxViewAction,
+              },
+            ],
+            resIds: nextResIds,
+          }),
+          makeEndElementChunk({
+            lineNumber,
+            nameIdx: idxAction,
+          }),
+          makeStartElementChunk({
+            lineNumber,
+            nameIdx: idxData,
+            attrs: [
+              {
+                ns: idxAndroidNs,
+                nameIdx: idxAttrScheme,
+                rawValue: schemeStrIdx,
+                dataType: TYPE_STRING,
+                data: schemeStrIdx,
+              },
+            ],
+            resIds: nextResIds,
+          }),
+          makeEndElementChunk({
+            lineNumber,
+            nameIdx: idxData,
+          }),
+          makeEndElementChunk({
+            lineNumber,
+            nameIdx: idxIntent,
+          }),
+        ];
+
         outChunks.push(
           makeStartElementChunk({
             lineNumber,
@@ -765,6 +881,18 @@ export function patchAndroidManifest(origBuf: Uint8Array): Uint8Array {
           makeEndElementChunk({
             lineNumber,
             nameIdx: idxUsesPermission,
+          }),
+          makeStartElementChunk({
+            lineNumber,
+            nameIdx: idxQueries,
+            attrs: [],
+            resIds: nextResIds,
+          }),
+          ...makeSchemeQueryIntent(idxHttpsScheme),
+          ...makeSchemeQueryIntent(idxHttpScheme),
+          makeEndElementChunk({
+            lineNumber,
+            nameIdx: idxQueries,
           }),
         );
         insertedPostNotif = true;

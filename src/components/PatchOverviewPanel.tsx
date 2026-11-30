@@ -63,9 +63,9 @@ const ADDITIONAL_FIXES = [
       'Fixes a state-check typo and waits for the active-game check to finish before resolving completed Strike Team missions.',
   },
   {
-    title: 'Android 9-17 Crash & Network Compatibility',
+    title: 'Android 9-17 Crash, SDK & Play Protect Compatibility',
     detail:
-      'Updates AndroidManifest.xml (targetSdk 28, notification permission, legacy HTTP library) and guards background receivers against Android 8-17 startup crashes.',
+      'Upgrades AndroidManifest.xml to targetSdk 34 (clears Play Protect\'s "built for an older version of Android" block), adds explicit exported flags and URL visibility queries, and stubs retired Google Analytics / Instabug background hooks.',
   },
 ];
 

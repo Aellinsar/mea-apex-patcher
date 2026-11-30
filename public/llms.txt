@@ -8,7 +8,7 @@
 - **Fixes EA Account Login ("We're experiencing technical difficulties")**: Direct EA OAuth requests from the 2017 companion client ID now fail on fresh WebViews. The patcher establishes an EA Help SSO session inside the in-app WebView first, then completes the original companion OAuth flow with stock headers intact.
 - **Restores Strike Team Mission Complete Notifications**: Google shut down the legacy 2017 GCM push backend, and the stock onboarding modal failed to save notification consent (`accepted: true`). The patcher replaces dead push notifications with local Doze-safe Android alarms (`POST_NOTIFICATIONS` + exact/inexact `AlarmManager` fallback) that fire when Strike Team missions finish and open Strike Teams when tapped.
 - **Full-Screen Tablet Mode & Live Rotation**: Unlocks portrait and landscape on Android tablets (`>= 600dp`), scales layouts dynamically on rotation without logging out, and keeps phones locked to portrait.
-- **Reliability & Session Fixes**: Automatically refreshes expired HTTP 401 Orbit sessions, fixes negative countdown timers caused by device/server clock skew, awaits active-game checks before resolving Strike Team missions, and updates `AndroidManifest.xml` for Android 9-17 cleartext and broadcast rules.
+- **Reliability, Target SDK 34 & Session Fixes**: Automatically refreshes expired HTTP 401 Orbit sessions, fixes negative countdown timers caused by device/server clock skew, awaits active-game checks before resolving Strike Team missions, and upgrades `AndroidManifest.xml` to `targetSdkVersion=34` (clearing Play Protect's legacy Android warning while adding explicit `exported` flags, `<queries>` URL visibility, and cleartext/broadcast compatibility for Android 9-17).
 
 ## How Players Use It
 

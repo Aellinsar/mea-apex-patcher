@@ -1,21 +1,21 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-30T17:10:17.613Z",
-  "overlayDexSize": 59864,
-  "totalCompressedBytes": 6510860,
+  "generatedAt": "2026-11-30T22:47:56.690Z",
+  "overlayDexSize": 59604,
+  "totalCompressedBytes": 6510716,
   "entries": [
     {
       "apkPath": "classes.dex",
       "offset": 0,
-      "compressedSize": 28206,
-      "uncompressedSize": 59864,
-      "crc32": 2070042023,
-      "sha256Hex": "4776ca66483dd1c92c3ef8d9e561579f528716e4b00a309ffbb7d8d56edb113f",
-      "sha256Base64": "R3bKZkg90cksPvjZ5WFXn1KHFuSwCjCf+7fY1W7bET8="
+      "compressedSize": 28062,
+      "uncompressedSize": 59604,
+      "crc32": 1137045322,
+      "sha256Hex": "8d1f6ab4c7de04f73bc364877dc95acf670251dcc1880f4aef3caf8d889cb06e",
+      "sha256Base64": "jR9qtMfeBPc7w2SHfclaz2cCUdzBiA9K7zyvjYicsG4="
     },
     {
       "apkPath": "lib/arm64-v8a/libRSSupport.so",
-      "offset": 28206,
+      "offset": 28062,
       "compressedSize": 333726,
       "uncompressedSize": 1314064,
       "crc32": 44533205,
@@ -24,7 +24,7 @@
     },
     {
       "apkPath": "lib/arm64-v8a/libblasV8.so",
-      "offset": 361932,
+      "offset": 361788,
       "compressedSize": 510906,
       "uncompressedSize": 1358480,
       "crc32": 2510197083,
@@ -33,7 +33,7 @@
     },
     {
       "apkPath": "lib/arm64-v8a/libc++_shared.so",
-      "offset": 872838,
+      "offset": 872694,
       "compressedSize": 310412,
       "uncompressedSize": 1055016,
       "crc32": 3241776109,
@@ -42,7 +42,7 @@
     },
     {
       "apkPath": "lib/arm64-v8a/libfb.so",
-      "offset": 1183250,
+      "offset": 1183106,
       "compressedSize": 49844,
       "uncompressedSize": 124784,
       "crc32": 2188465925,
@@ -51,7 +51,7 @@
     },
     {
       "apkPath": "lib/arm64-v8a/libfolly_json.so",
-      "offset": 1233094,
+      "offset": 1232950,
       "compressedSize": 84037,
       "uncompressedSize": 190248,
       "crc32": 1653924553,
@@ -60,7 +60,7 @@
     },
     {
       "apkPath": "lib/arm64-v8a/libglog.so",
-      "offset": 1317131,
+      "offset": 1316987,
       "compressedSize": 42335,
       "uncompressedSize": 108280,
       "crc32": 76665736,
@@ -69,7 +69,7 @@
     },
     {
       "apkPath": "lib/arm64-v8a/libglog_init.so",
-      "offset": 1359466,
+      "offset": 1359322,
       "compressedSize": 15708,
       "uncompressedSize": 34608,
       "crc32": 225803575,
@@ -78,7 +78,7 @@
     },
     {
       "apkPath": "lib/arm64-v8a/libgnustl_shared.so",
-      "offset": 1375174,
+      "offset": 1375030,
       "compressedSize": 336385,
       "uncompressedSize": 1100200,
       "crc32": 3425679209,
@@ -87,7 +87,7 @@
     },
     {
       "apkPath": "lib/arm64-v8a/libimagepipeline.so",
-      "offset": 1711559,
+      "offset": 1711415,
       "compressedSize": 196669,
       "uncompressedSize": 440256,
       "crc32": 1263309694,
@@ -96,7 +96,7 @@
     },
     {
       "apkPath": "lib/arm64-v8a/libjsc.so",
-      "offset": 1908228,
+      "offset": 1908084,
       "compressedSize": 4254760,
       "uncompressedSize": 13256704,
       "crc32": 3721291223,
@@ -105,7 +105,7 @@
     },
     {
       "apkPath": "lib/arm64-v8a/libreactnativejni.so",
-      "offset": 6162988,
+      "offset": 6162844,
       "compressedSize": 1163,
       "uncompressedSize": 5680,
       "crc32": 1005096740,
@@ -114,7 +114,7 @@
     },
     {
       "apkPath": "lib/arm64-v8a/libreactnativejnifb.so",
-      "offset": 6164151,
+      "offset": 6164007,
       "compressedSize": 265167,
       "uncompressedSize": 706416,
       "crc32": 2564247938,
@@ -123,7 +123,7 @@
     },
     {
       "apkPath": "lib/arm64-v8a/librsjni.so",
-      "offset": 6429318,
+      "offset": 6429174,
       "compressedSize": 18456,
       "uncompressedSize": 61488,
       "crc32": 1697087803,
@@ -132,7 +132,7 @@
     },
     {
       "apkPath": "lib/arm64-v8a/libyoga.so",
-      "offset": 6447774,
+      "offset": 6447630,
       "compressedSize": 63086,
       "uncompressedSize": 158464,
       "crc32": 160287492,

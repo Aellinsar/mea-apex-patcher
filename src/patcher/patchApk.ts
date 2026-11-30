@@ -66,7 +66,7 @@ export async function patchApk(options: PatchApkOptions): Promise<PatchApkResult
   }
   markStageEnd('validating');
 
-  report('manifest', 18, 'Updating AndroidManifest.xml (API 21..28, POST_NOTIFICATIONS, Apache HTTP legacy)...');
+  report('manifest', 18, 'Updating AndroidManifest.xml (API 21..34, POST_NOTIFICATIONS, exported flags & Apache HTTP legacy)...');
   const patchedManifest = patchAndroidManifest(manifestBytes);
   const patchedManifestShaB64 = bytesToBase64(await sha256Bytes(patchedManifest));
   markStageEnd('manifest');
@@ -262,7 +262,7 @@ export async function patchApk(options: PatchApkOptions): Promise<PatchApkResult
       rawCopiedEntries,
       nativeLibsInjected,
       minSdkVersion: 21,
-      targetSdkVersion: 28,
+      targetSdkVersion: 34,
     },
     stageTimingsMs,
   };

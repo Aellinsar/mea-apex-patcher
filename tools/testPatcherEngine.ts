@@ -8,6 +8,7 @@ import vm from 'node:vm';
 import { generateSigningKey, signApkV1AndV2 } from '../src/patcher/apkSigner';
 import {
   patchModule0,
+  patchModule420,
   patchModule2135,
   patchModule2147,
   patchModule2159,
@@ -269,6 +270,28 @@ test('bundlePatcher patches Module 2226 to subtract Orbit clock skew', () => {
   // Local clock 30s ahead of server (offset = +30000ms): serverNow = 70s, target+5s = 105s => +35s left
   assert.equal(captured.default.endingIn(100, 30_000).asSeconds(), 35);
   assert.equal(captured.default.endingInUnix(100, 30_000).asSeconds(), 35);
+});
+
+test('bundlePatcher patches Module 420 to stub retired Google Analytics native bridge', async () => {
+  const snippet =
+    '__d(function(e,g,o,a){Object.defineProperty(a,"__esModule",{value:!0}),a.GoogleAnalyticsBridge=a.GoogleTagManagerBridge=void 0;var i=g(39),l=i.NativeModules.GoogleTagManagerBridge,d=i.NativeModules.GoogleAnalyticsBridge;a.GoogleTagManagerBridge=l,a.GoogleAnalyticsBridge=d},420);';
+
+  let nativeAccessed = false;
+  const captured = runModuleInVm(patchModule420(snippet), {
+    39: {
+      get NativeModules() {
+        nativeAccessed = true;
+        throw new Error('Should not touch NativeModules.GoogleAnalyticsBridge');
+      },
+    },
+  });
+
+  assert.equal(nativeAccessed, false);
+  assert.equal(captured.GoogleAnalyticsBridge.nativeTrackerId, null);
+  captured.GoogleAnalyticsBridge.setAppName('UA-34713340-5', 'APEX HQ');
+  captured.GoogleAnalyticsBridge.trackEventWithCustomDimensionValues('UA-34713340-5', 'API', 'TEST', {}, {});
+  captured.GoogleAnalyticsBridge.trackException('UA-34713340-5', 'err', false);
+  assert.equal(await captured.GoogleTagManagerBridge.openContainerWithId('GTM-1'), false);
 });
 
 test('bundlePatcher patches Module 2302 to propagate 401 and extract error reason', async () => {
@@ -889,7 +912,7 @@ if (fs.existsSync(ORIG_APK_PATH)) {
     assert.ok(res.stats.totalMs < 15000, `Expected fast patching (<15s), got ${res.stats.totalMs}ms`);
     assert.equal(res.stats.nativeLibsInjected, 14);
     assert.equal(res.stats.minSdkVersion, 21);
-    assert.equal(res.stats.targetSdkVersion, 28);
+    assert.equal(res.stats.targetSdkVersion, 34);
 
     const parsed = parseZip(res.apkBytes);
     assert.ok(parsed.some((e) => e.name === 'classes.dex'));
@@ -905,7 +928,7 @@ if (fs.existsSync(ORIG_APK_PATH)) {
     const bundleEntry = parsed.find((e) => e.name === 'assets/index.android.bundle')!;
     assert.ok(bundleEntry, 'Patched APK must include assets/index.android.bundle');
     const patchedBundleLines = new TextDecoder('utf-8').decode(inflateEntry(bundleEntry)).split('\n');
-    for (const moduleId of [0, 45, 72, 74, 529, 536, 2135, 2147, 2159, 2160, 2182, 2184, 2226, 2302, 2349, 2415, 2466, 2469]) {
+    for (const moduleId of [0, 45, 72, 74, 420, 529, 536, 2135, 2147, 2159, 2160, 2182, 2184, 2226, 2302, 2349, 2415, 2466, 2469]) {
       const modLine = patchedBundleLines.find((l) => l.endsWith(`,${moduleId});`));
       assert.ok(modLine, `Patched bundle must contain Module ${moduleId}`);
       new vm.Script(modLine);
@@ -921,7 +944,7 @@ if (fs.existsSync(ORIG_APK_PATH)) {
         assert.match(badging, /name='com\.ea\.gp\.masseffectandromedacompanion'/);
         assert.match(badging, /versionCode='11801'/);
         assert.match(badging, /minSdkVersion:'21'/);
-        assert.match(badging, /targetSdkVersion:'28'/);
+        assert.match(badging, /targetSdkVersion:'34'/);
         assert.match(badging, /uses-permission: name='android\.permission\.POST_NOTIFICATIONS'/);
         assert.match(badging, /uses-library-not-required:'org\.apache\.http\.legacy'/);
         assert.match(badging, /native-code:\s*'arm64-v8a'/);
@@ -929,12 +952,19 @@ if (fs.existsSync(ORIG_APK_PATH)) {
         const xmltree = execFileSync(AAPT2, ['dump', 'xmltree', outApk, '--file', 'AndroidManifest.xml'], {
           encoding: 'utf8',
         });
+        assert.match(xmltree, /E: queries[\s\S]*?scheme\(0x01010027\)="https"[\s\S]*?scheme\(0x01010027\)="http"/);
         assert.match(xmltree, /supports-screens[\s\S]*?resizeable\(0x0101028d\)=true/);
         assert.match(xmltree, /usesCleartextTraffic\(0x010104ec\)=true/);
         assert.match(xmltree, /resizeableActivity\(0x010104f6\)=true/);
         assert.doesNotMatch(xmltree, /screenOrientation\(0x0101001e\)=/);
+        assert.match(xmltree, /MainActivity[\s\S]*?exported\(0x01010010\)=true/);
         assert.match(xmltree, /MainActivity[\s\S]*?configChanges\(0x0101001f\)=0x00000db0/);
-        assert.match(xmltree, /InstabugNetworkReceiver[\s\S]*?enabled\(0x0101000e\)=false/);
+        assert.match(xmltree, /AnalyticsReceiver[\s\S]*?enabled\(0x0101000e\)=false[\s\S]*?exported\(0x01010010\)=false/);
+        assert.match(xmltree, /AnalyticsService[\s\S]*?enabled\(0x0101000e\)=false[\s\S]*?exported\(0x01010010\)=false/);
+        assert.match(xmltree, /CampaignTrackingReceiver[\s\S]*?enabled\(0x0101000e\)=false[\s\S]*?exported\(0x01010010\)=false/);
+        assert.match(xmltree, /RNPushNotificationBootEventReceiver[\s\S]*?exported\(0x01010010\)=false/);
+        assert.match(xmltree, /InstabugFeedbackActivity[\s\S]*?exported\(0x01010010\)=false/);
+        assert.match(xmltree, /InstabugNetworkReceiver[\s\S]*?enabled\(0x0101000e\)=false[\s\S]*?exported\(0x01010010\)=false/);
       }
 
       if (fs.existsSync(ZIPALIGN)) {

@@ -20,6 +20,8 @@ export function InstallGuideSection() {
           <span className="text-[var(--text-silver)]">Google Play Protect prompt:</span> Since the APK is signed locally
           in your browser instead of by EA, Play Protect may warn <em>&quot;Unrecognized app developer.&quot;</em> Tap{' '}
           <strong className="font-medium text-[var(--text-silver)]">More details {'->'} Install anyway</strong>.
+          (Accounts enrolled in Google Advanced Protection block file-manager sideloading and require{' '}
+          <code className="text-[var(--text-silver)]">adb install -r</code>.)
         </li>
         <li>
           <span className="text-[var(--text-silver)]">Save your signing key backup:</span> Tap{' '}
