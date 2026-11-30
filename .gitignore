@@ -1,0 +1,46 @@
+# Dependencies & build output
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+# Strictly exclude all APKs, DEX dumps, bundles, keystores, and local baselines
+*.apk
+*.idsig
+*.aab
+*.apks
+*.xapk
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+*.bundle
+local-baseline/
+.local-tools/
+tools/phase1-reference/
+natives/arm64-v8a/
+orig/
+staging/
+cache/
+ndk/
+rn/
+tp/
+scratch/
+
+# Environment, local tunnel config, & editor
+.env
+.env.*
+*.local
+*.token
+tools/tunnel/config.yml
+tools/tunnel/config.local.yml
+tools/tunnel/runtime-config.yml
+tools/tunnel/constants.local.js
+tools/tunnel/constants.local.ts
+tools/tunnel/token.txt
+tools/tunnel/*.json
+*.log
+.DS_Store
+Thumbs.db

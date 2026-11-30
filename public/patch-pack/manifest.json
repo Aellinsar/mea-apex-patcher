@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "generatedAt": "2026-11-30T17:10:17.613Z",
+  "overlayDexSize": 59864,
+  "totalCompressedBytes": 6510860,
+  "entries": [
+    {
+      "apkPath": "classes.dex",
+      "offset": 0,
+      "compressedSize": 28206,
+      "uncompressedSize": 59864,
+      "crc32": 2070042023,
+      "sha256Hex": "4776ca66483dd1c92c3ef8d9e561579f528716e4b00a309ffbb7d8d56edb113f",
+      "sha256Base64": "R3bKZkg90cksPvjZ5WFXn1KHFuSwCjCf+7fY1W7bET8="
+    },
+    {
+      "apkPath": "lib/arm64-v8a/libRSSupport.so",
+      "offset": 28206,
+      "compressedSize": 333726,
+      "uncompressedSize": 1314064,
+      "crc32": 44533205,
+      "sha256Hex": "9bc1eeb6b766b3bab85f46cd06d2a7e2ed1f367b193db73dbd02b74e2ac28342",
+      "sha256Base64": "m8Hutrdms7q4X0bNBtKn4u0fNnsZPbc9vQK3TirCg0I="
+    },
+    {
+      "apkPath": "lib/arm64-v8a/libblasV8.so",
+      "offset": 361932,
+      "compressedSize": 510906,
+      "uncompressedSize": 1358480,
+      "crc32": 2510197083,
+      "sha256Hex": "05b96ffd9b4f415c29e3701a8e9be179f9738770ebf2b55c866d1ce167793fdb",
+      "sha256Base64": "Bblv/ZtPQVwp43Aajpvheflzh3Dr8rVchm0c4Wd5P9s="
+    },
+    {
+      "apkPath": "lib/arm64-v8a/libc++_shared.so",
+      "offset": 872838,
+      "compressedSize": 310412,
+      "uncompressedSize": 1055016,
+      "crc32": 3241776109,
+      "sha256Hex": "cbf48c05fd429d280da9947a3e59623bc2918a4522e47335330b3fac8bc4c4e1",
+      "sha256Base64": "y/SMBf1CnSgNqZR6PlliO8KRikUi5HM1Mws/rIvExOE="
+    },
+    {
+      "apkPath": "lib/arm64-v8a/libfb.so",
+      "offset": 1183250,
+      "compressedSize": 49844,
+      "uncompressedSize": 124784,
+      "crc32": 2188465925,
+      "sha256Hex": "806ca191e081ff1759d9215faa19b35f05b2f40ae53725456ada27f01eb0206c",
+      "sha256Base64": "gGyhkeCB/xdZ2SFfqhmzXwWy9ArlNyVFaton8B6wIGw="
+    },
+    {
+      "apkPath": "lib/arm64-v8a/libfolly_json.so",
+      "offset": 1233094,
+      "compressedSize": 84037,
+      "uncompressedSize": 190248,
+      "crc32": 1653924553,
+      "sha256Hex": "adb51bc2b52fd59c53277bfa5a1634be421e2e73f662a3b43494c76d37e5cadc",
+      "sha256Base64": "rbUbwrUv1ZxTJ3v6WhY0vkIeLnP2YqO0NJTHbTflytw="
+    },
+    {
+      "apkPath": "lib/arm64-v8a/libglog.so",
+      "offset": 1317131,
+      "compressedSize": 42335,
+      "uncompressedSize": 108280,
+      "crc32": 76665736,
+      "sha256Hex": "eebbcee20050d4e5d507ff20cf5c8a1b429fdf6298372e5b6391ccd3c3ee3a70",
+      "sha256Base64": "7rvO4gBQ1OXVB/8gz1yKG0Kf32KYNy5bY5HM08PuOnA="
+    },
+    {
+      "apkPath": "lib/arm64-v8a/libglog_init.so",
+      "offset": 1359466,
+      "compressedSize": 15708,
+      "uncompressedSize": 34608,
+      "crc32": 225803575,
+      "sha256Hex": "9cee024aa39d264a4e82f6abb222cd2fa2e64ca4f8993212853dd92daa1b65f6",
+      "sha256Base64": "nO4CSqOdJkpOgvarsiLNL6LmTKT4mTIShT3ZLaobZfY="
+    },
+    {
+      "apkPath": "lib/arm64-v8a/libgnustl_shared.so",
+      "offset": 1375174,
+      "compressedSize": 336385,
+      "uncompressedSize": 1100200,
+      "crc32": 3425679209,
+      "sha256Hex": "1a6648e9da8f0ddc5e0ed34fc53c81e5f6b1a1c4da93f3acbc96eb20f1d8b992",
+      "sha256Base64": "GmZI6dqPDdxeDtNPxTyB5faxocTak/OsvJbrIPHYuZI="
+    },
+    {
+      "apkPath": "lib/arm64-v8a/libimagepipeline.so",
+      "offset": 1711559,
+      "compressedSize": 196669,
+      "uncompressedSize": 440256,
+      "crc32": 1263309694,
+      "sha256Hex": "7e9a273bbda32822686e7faf13521b48926efc898f8a3085c2bdfe4f5e5c83b7",
+      "sha256Base64": "fponO72jKCJobn+vE1IbSJJu/ImPijCFwr3+T15cg7c="
+    },
+    {
+      "apkPath": "lib/arm64-v8a/libjsc.so",
+      "offset": 1908228,
+      "compressedSize": 4254760,
+      "uncompressedSize": 13256704,
+      "crc32": 3721291223,
+      "sha256Hex": "2449f03e6666e40d2fbef06ba038ea63612683b51505ed58684f213b31f9da31",
+      "sha256Base64": "JEnwPmZm5A0vvvBroDjqY2Emg7UVBe1YaE8hOzH52jE="
+    },
+    {
+      "apkPath": "lib/arm64-v8a/libreactnativejni.so",
+      "offset": 6162988,
+      "compressedSize": 1163,
+      "uncompressedSize": 5680,
+      "crc32": 1005096740,
+      "sha256Hex": "ab2d8a83866abff375d65f229e48ae82414944d6cc0816bbf31aaa7c27aac705",
+      "sha256Base64": "qy2Kg4Zqv/N11l8inkiugkFJRNbMCBa78xqqfCeqxwU="
+    },
+    {
+      "apkPath": "lib/arm64-v8a/libreactnativejnifb.so",
+      "offset": 6164151,
+      "compressedSize": 265167,
+      "uncompressedSize": 706416,
+      "crc32": 2564247938,
+      "sha256Hex": "d4877877e2217a691564230f9a5cdf0a1da71d53224b23402c430ad0515c3e39",
+      "sha256Base64": "1Id4d+IhemkVZCMPmlzfCh2nHVMiSyNALEMK0FFcPjk="
+    },
+    {
+      "apkPath": "lib/arm64-v8a/librsjni.so",
+      "offset": 6429318,
+      "compressedSize": 18456,
+      "uncompressedSize": 61488,
+      "crc32": 1697087803,
+      "sha256Hex": "68f65304772d2e56915a8f4570b93d30f9ae7938fd7424d82d48bb77811bb8d4",
+      "sha256Base64": "aPZTBHctLlaRWo9FcLk9MPmueTj9dCTYLUi7d4EbuNQ="
+    },
+    {
+      "apkPath": "lib/arm64-v8a/libyoga.so",
+      "offset": 6447774,
+      "compressedSize": 63086,
+      "uncompressedSize": 158464,
+      "crc32": 160287492,
+      "sha256Hex": "61a56170d787efc70b11333dfb4747ef1605ef3cd34bec8c1a379b477ec2a1bb",
+      "sha256Base64": "YaVhcNeH78cLETM9+0dH7xYF7zzTS+yMGjebR37Cobs="
+    }
+  ]
+}

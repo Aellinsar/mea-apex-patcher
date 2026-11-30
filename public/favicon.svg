@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bgPlate" x1="8" y1="6" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#172131" />
+      <stop offset="55%" stop-color="#0b1018" />
+      <stop offset="100%" stop-color="#05070b" />
+    </linearGradient>
+    <linearGradient id="plateRim" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.55" />
+      <stop offset="50%" stop-color="#94a3b8" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.45" />
+    </linearGradient>
+    <linearGradient id="hexConduit" x1="32" y1="9" x2="32" y2="55" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7dd3fc" />
+      <stop offset="52%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#0891b2" />
+    </linearGradient>
+    <linearGradient id="apexDelta" x1="32" y1="16.5" x2="32" y2="43" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f8fafc" />
+      <stop offset="55%" stop-color="#bae6fd" />
+      <stop offset="100%" stop-color="#38bdf8" />
+    </linearGradient>
+    <radialGradient id="coreGlow" cx="32" cy="46.6" r="7.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#a5f3fc" stop-opacity="0.95" />
+      <stop offset="45%" stop-color="#22d3ee" stop-opacity="0.65" />
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <rect x="2.5" y="2.5" width="59" height="59" rx="14" fill="url(#bgPlate)" stroke="url(#plateRim)" stroke-width="1.5" />
+
+  <polygon
+    points="32,9.5 51.5,20.75 51.5,43.25 32,54.5 12.5,43.25 12.5,20.75"
+    stroke="#22d3ee"
+    stroke-opacity="0.22"
+    stroke-width="6.5"
+    stroke-linejoin="round"
+  />
+  <polygon
+    points="32,9.5 51.5,20.75 51.5,43.25 32,54.5 12.5,43.25 12.5,20.75"
+    stroke="url(#hexConduit)"
+    stroke-width="3.6"
+    stroke-linejoin="round"
+  />
+
+  <path
+    d="M32 16.5L19.4 42.8h6.3L32 29.1l6.3 13.7h6.3L32 16.5z"
+    fill="url(#apexDelta)"
+  />
+
+  <circle cx="32" cy="46.6" r="7" fill="url(#coreGlow)" />
+  <circle cx="32" cy="46.6" r="2.9" fill="#22d3ee" />
+  <circle cx="32" cy="46.6" r="1.35" fill="#ecfeff" />
+</svg>

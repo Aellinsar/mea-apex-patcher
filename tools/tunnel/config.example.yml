@@ -1,0 +1,6 @@
+tunnel: 00000000-0000-0000-0000-000000000000
+
+ingress:
+  - hostname: patcher-dev.example.com
+    service: http://127.0.0.1:3005
+  - service: http_status:404

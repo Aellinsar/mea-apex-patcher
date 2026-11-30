@@ -1,0 +1,38 @@
+/* ============================================================
+   MEA APEX Patcher - Static Mass Effect: Andromeda Remnant Palette
+   Obsidian Black · Brushed Silver & Gunmetal Gray · Remnant Blue
+   ============================================================ */
+
+:root {
+  color-scheme: dark;
+
+  /* Void black & machined dark-gray metallic surfaces */
+  --bg-app: #05070a;
+  --bg-surface: #0d1117;
+  --bg-surface-elevated: #131922;
+  --bg-metal: #1c2430;
+  --bg-input: #080b10;
+  --bg-nav: #070a0f;
+
+  /* Brushed silver & steel text hierarchy */
+  --text-primary: #edf2f7;
+  --text-secondary: #b4c0ce;
+  --text-muted: #768496;
+  --text-silver: #cbd5e1;
+  --text-inverse: #ffffff;
+
+  /* Machined alloy seams, silver bevels & Remnant blue conduits */
+  --border-subtle: rgba(148, 163, 184, 0.16);
+  --border-strong: rgba(56, 189, 248, 0.30);
+  --border-metal-highlight: rgba(226, 232, 240, 0.14);
+  --border-accent: #38bdf8;
+  --accent-primary: #38bdf8;
+  --accent-secondary: #22d3ee;
+  --accent-fill: #0284c7;
+  --accent-bg-subtle: rgba(56, 189, 248, 0.11);
+  --accent-border-subtle: rgba(56, 189, 248, 0.32);
+  --glow-conduit: rgba(56, 189, 248, 0.28);
+
+  --scrollbar-thumb: #222c3a;
+  --scrollbar-thumb-hover: #38bdf8;
+}
