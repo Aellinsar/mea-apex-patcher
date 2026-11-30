@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { HeaderBar } from './components/HeaderBar';
 import { InstallGuideSection } from './components/InstallGuideSection';
-import { PatchFeatureCards, PatchHeroIntro } from './components/PatchOverviewPanel';
+import { PatchOverviewPanel } from './components/PatchOverviewPanel';
 import { PatchTelemetryPanel } from './components/PatchTelemetryPanel';
 import { PatcherDropzoneCard } from './components/PatcherDropzoneCard';
 import { TrustAndProvenanceModal } from './components/TrustAndProvenanceModal';
@@ -16,61 +16,57 @@ export function App() {
       <HeaderBar />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6 sm:py-8">
-        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-7 lg:gap-y-4">
-          <div className="lg:col-span-6 lg:col-start-1 lg:row-start-1">
-            <PatchHeroIntro />
+        {/* Mobile/tablet (< lg) view switcher */}
+        <div
+          role="tablist"
+          aria-label="Mobile view"
+          className="metal-well mb-4 grid grid-cols-2 gap-1 rounded-lg p-1 lg:hidden"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobileTab === 'patch'}
+            onClick={() => setMobileTab('patch')}
+            className={`rounded-md py-2 text-xs font-medium transition cursor-pointer ${
+              mobileTab === 'patch'
+                ? 'bg-[#151e29] text-[var(--text-primary)] shadow-sm border border-sky-400/25'
+                : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
+            }`}
+          >
+            Patcher
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobileTab === 'fixes'}
+            onClick={() => setMobileTab('fixes')}
+            className={`rounded-md py-2 text-xs font-medium transition cursor-pointer ${
+              mobileTab === 'fixes'
+                ? 'bg-[#151e29] text-[var(--text-primary)] shadow-sm border border-sky-400/25'
+                : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
+            }`}
+          >
+            What This Fixes
+          </button>
+        </div>
 
-            {/* Mobile/tablet (< lg) view switcher */}
-            <div
-              role="tablist"
-              aria-label="Mobile view"
-              className="metal-well mt-4 grid grid-cols-2 gap-1 rounded-lg p-1 lg:hidden"
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={mobileTab === 'patch'}
-                onClick={() => setMobileTab('patch')}
-                className={`rounded-md py-2 text-xs font-medium transition cursor-pointer ${
-                  mobileTab === 'patch'
-                    ? 'bg-[#151e29] text-[var(--text-primary)] shadow-sm border border-sky-400/25'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
-                }`}
-              >
-                Patcher
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={mobileTab === 'fixes'}
-                onClick={() => setMobileTab('fixes')}
-                className={`rounded-md py-2 text-xs font-medium transition cursor-pointer ${
-                  mobileTab === 'fixes'
-                    ? 'bg-[#151e29] text-[var(--text-primary)] shadow-sm border border-sky-400/25'
-                    : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
-                }`}
-              >
-                What It Fixes
-              </button>
-            </div>
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12 lg:gap-7">
+          <div
+            className={`${
+              mobileTab === 'fixes' ? 'block' : 'hidden'
+            } min-w-0 lg:block lg:col-span-6 lg:order-1`}
+          >
+            <PatchOverviewPanel />
           </div>
 
           <div
             className={`${
               mobileTab === 'patch' ? 'block' : 'hidden'
-            } space-y-4 sm:space-y-5 lg:block lg:col-span-6 lg:col-start-7 lg:row-span-2 lg:row-start-1`}
+            } min-w-0 space-y-4 sm:space-y-5 lg:block lg:col-span-6 lg:order-2`}
           >
             <PatcherDropzoneCard />
             <PatchTelemetryPanel />
             <InstallGuideSection />
-          </div>
-
-          <div
-            className={`${
-              mobileTab === 'fixes' ? 'block' : 'hidden'
-            } lg:block lg:col-span-6 lg:col-start-1 lg:row-start-2`}
-          >
-            <PatchFeatureCards />
           </div>
         </div>
       </main>

@@ -28,14 +28,14 @@ const HEADLINE_FEATURES: HeadlineFeature[] = [
     title: 'Fixes Broken EA Account Login',
     highlight: 'Gets past the "We\'re experiencing technical difficulties" login wall',
     detail:
-      'EA\'s servers reject direct logins from the old 2017 sign-in screen. Routes sign-in through EA Help first so you can log into your EA account and link your Andromeda profile again.',
+      'EA\'s servers reject direct logins from the old 2017 sign-in screen. Routes sign-in through EA Help first so you can sign into your EA account and load your Andromeda profile again.',
   },
   {
     icon: BellRing,
     title: 'Restores Strike Team Notifications',
     highlight: 'Get notified when your Strike Teams return from missions',
     detail:
-      'EA\'s old 2017 push servers were shut down in 2024, leaving mission alerts completely silent. Schedules local Android notifications on your device when missions finish, and opens Strike Teams when tapped.',
+      'The original app relied on retired Google Cloud Messaging (GCM) push alerts and a broken permission prompt, leaving notifications silent. Schedules local Android notifications on your device when missions finish and opens Strike Teams when tapped.',
   },
   {
     icon: TabletSmartphone,
@@ -48,53 +48,47 @@ const HEADLINE_FEATURES: HeadlineFeature[] = [
 
 const ADDITIONAL_FIXES = [
   {
-    title: 'Stays Logged In Better',
-    detail: 'Refreshes expired EA sessions automatically in the background instead of failing when you open Strike Teams or claim rewards after a break.',
+    title: 'Auto-Refreshes Expired Sessions',
+    detail:
+      'Triggers token refresh on HTTP 401 errors instead of silently failing when you load Strike Teams, debrief missions, or open reward boxes after a break, and shows real server error messages.',
   },
   {
-    title: 'Accurate Mission Timers',
-    detail: 'Fixes a clock-sync bug in the original app that showed the wrong time left on active Strike Team missions.',
+    title: 'Accurate Mission Timers & Resume Sync',
+    detail:
+      'Fixes inverted device/server clock-offset math on mission countdowns and refreshes Strike Team status automatically when you switch back to the app.',
   },
   {
     title: 'Reliable Mission Debriefs',
-    detail: 'Fixes a timing bug that could fail mission completion while checking if Andromeda is open on your PC or console.',
+    detail:
+      'Fixes a state-check typo and waits for the active-game check to finish before resolving completed Strike Team missions.',
   },
   {
-    title: 'Android 9-17 Compatibility',
-    detail: 'Updates AndroidManifest.xml, notification channels, and background receivers so modern Android versions run without crashing.',
+    title: 'Android 9-17 Crash & Network Compatibility',
+    detail:
+      'Updates AndroidManifest.xml (targetSdk 28, notification permission, legacy HTTP library) and guards background receivers against Android 8-17 startup crashes.',
   },
 ];
 
-export function PatchHeroIntro() {
+export function PatchOverviewPanel() {
   return (
-    <div className="px-0.5">
-      <p className="font-mono text-[11px] font-medium tracking-wider text-sky-400 uppercase">
-        v1.18.1 · 64-Bit &amp; Login Fix
-      </p>
-      <h2 className="font-display mt-1 text-xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-2xl">
-        Run APEX HQ on Modern Android
-      </h2>
-      <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-[13px]">
-        BioWare&apos;s 2017{' '}
-        <strong className="font-medium text-[var(--text-primary)]">Mass Effect: Andromeda APEX HQ</strong> app was
-        pulled from Google Play and no longer installs or logs in on newer Android phones and tablets. Drop in the
-        original <code className="text-[var(--text-silver)]">v1.18.1</code> APK to build a working 64-bit copy right in
-        your browser. All processing happens locally on your device.
-      </p>
-    </div>
-  );
-}
+    <section className="glass-panel rounded-xl p-5 sm:p-6">
+      <div>
+        <h2 className="font-display text-base font-semibold text-[var(--text-primary)]">
+          What This Fixes
+        </h2>
+        <p className="mt-0.5 text-xs leading-relaxed text-[var(--text-muted)]">
+          BioWare&apos;s 2017 companion app was delisted from Google Play and no longer installs, signs in, or sends
+          mission alerts on modern Android devices.
+        </p>
+      </div>
 
-export function PatchFeatureCards() {
-  return (
-    <div className="space-y-3.5">
-      <div className="space-y-2.5">
+      <div className="mt-4 space-y-2.5">
         {HEADLINE_FEATURES.map((item) => {
           const Icon = item.icon;
           return (
-            <div key={item.title} className="feature-card rounded-xl p-4">
-              <div className="flex items-start gap-3.5">
-                <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-sky-400/20 bg-sky-500/10 text-sky-400">
+            <div key={item.title} className="feature-card rounded-lg p-3.5 sm:p-4">
+              <div className="flex items-start gap-3">
+                <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-sky-400/20 bg-sky-500/10 text-sky-400">
                   <Icon className="h-4 w-4" />
                 </div>
 
@@ -117,7 +111,7 @@ export function PatchFeatureCards() {
         })}
       </div>
 
-      <div className="metal-well rounded-xl p-4">
+      <div className="mt-4 border-t border-[var(--border-subtle)] pt-4">
         <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-silver)]">
           <Wrench className="h-3.5 w-3.5 text-sky-400/80" />
           <span>Other Bug Fixes Included</span>
@@ -134,6 +128,6 @@ export function PatchFeatureCards() {
           ))}
         </ul>
       </div>
-    </div>
+    </section>
   );
 }
