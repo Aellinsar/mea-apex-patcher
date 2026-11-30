@@ -23,7 +23,11 @@ import { patchAndroidManifest } from '../src/patcher/manifestPatcher';
 import { patchApk } from '../src/patcher/patchApk';
 import type { PatchPackManifest } from '../src/patcher/types';
 import { buildAlignedZip, crc32, inflateEntry, parseZip } from '../src/patcher/zipCodec';
-import { resolvePatchPackUrls } from '../src/stores/PatcherStore';
+import {
+  PatcherStore,
+  cloneSigningKeyMaterial,
+  resolvePatchPackUrls,
+} from '../src/stores/PatcherStore';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const ORIG_APK_PATH = path.join(ROOT, 'local-baseline', 'apex_hq_1.18.1_orig.apk');
@@ -77,6 +81,25 @@ test('resolvePatchPackUrls resolves GitHub Pages subpath with or without trailin
     manifestUrl: 'http://localhost:3005/patch-pack/manifest.json',
     packUrl: 'http://localhost:3005/patch-pack/arm64-pack.bin',
   });
+});
+
+test('PatcherStore keeps signingKey and selectedFile structuredClone-safe across MobX actions', async () => {
+  const store = new PatcherStore();
+  await store.rotateSigningKey();
+  assert.ok(store.signingKey);
+
+  const dummyBlob = new Blob([new Uint8Array([0x50, 0x4b, 0x03, 0x04])], {
+    type: 'application/vnd.android.package-archive',
+  });
+  store.selectedFile = dummyBlob as unknown as File;
+
+  const req = store.createWorkerRequest(
+    'https://apex.arwam.com/patch-pack/manifest.json',
+    'https://apex.arwam.com/patch-pack/arm64-pack.bin',
+  );
+  const cloned = structuredClone(req);
+  assert.equal(cloned.type, 'patch');
+  assert.deepEqual(cloned.signingKey, cloneSigningKeyMaterial(store.signingKey));
 });
 
 function runModuleInVm(patchedCode: string, deps: Record<number, unknown> = {}): Record<string, any> {

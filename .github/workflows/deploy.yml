@@ -57,3 +57,7 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+      - name: Ping IndexNow search engines
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: npm run indexnow

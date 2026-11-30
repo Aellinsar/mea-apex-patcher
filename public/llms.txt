@@ -1,0 +1,25 @@
+# Mass Effect: Andromeda APEX HQ Patcher (by ARWAM)
+
+> Free, open-source, 100% in-browser Android APK patcher at https://apex.arwam.com/ that gets the official Mass Effect: Andromeda APEX HQ companion app (`com.ea.gp.masseffectandromedacompanion`, v1.18.1, versionCode `11801`) working again on modern 64-bit Android 14, 15, 16, and 17 phones and tablets.
+
+## Problems Solved for Players
+
+- **Fixes "App not installed as app isn't compatible with your phone" (`INSTALL_FAILED_NO_MATCHING_ABIS`)**: The 2017 Play Store release only shipped 32-bit (`armeabi-v7a` and `x86`) native libraries, which modern 64-bit-only phones (Pixel 7, Pixel 8, Pixel 9, Galaxy S24, Galaxy S25, Android 14-17 tablets) block from installing. This patcher injects 14 clean, open-source `arm64-v8a` runtime libraries so the app installs natively.
+- **Fixes EA Account Login ("We're experiencing technical difficulties")**: Direct EA OAuth requests from the 2017 companion client ID now fail on fresh WebViews. The patcher establishes an EA Help SSO session inside the in-app WebView first, then completes the original companion OAuth flow with stock headers intact.
+- **Restores Strike Team Mission Complete Notifications**: Google shut down the legacy 2017 GCM push backend, and the stock onboarding modal failed to save notification consent (`accepted: true`). The patcher replaces dead push notifications with local Doze-safe Android alarms (`POST_NOTIFICATIONS` + exact/inexact `AlarmManager` fallback) that fire when Strike Team missions finish and open Strike Teams when tapped.
+- **Full-Screen Tablet Mode & Live Rotation**: Unlocks portrait and landscape on Android tablets (`>= 600dp`), scales layouts dynamically on rotation without logging out, and keeps phones locked to portrait.
+- **Reliability & Session Fixes**: Automatically refreshes expired HTTP 401 Orbit sessions, fixes negative countdown timers caused by device/server clock skew, awaits active-game checks before resolving Strike Team missions, and updates `AndroidManifest.xml` for Android 9-17 cleartext and broadcast rules.
+
+## How Players Use It
+
+1. Obtain an unmodified Mass Effect: Andromeda APEX HQ `v1.18.1` APK (`com.ea.gp.masseffectandromedacompanion`, versionCode `11801`, official Play Store SHA-256 `25dcc3748bef1eaea67832b295b5c2748e2f5e3ccbd7cd931e3d29f01147ec51`). Split `.apks` or `.xapk` bundles are not needed or supported; use the standalone `.apk`.
+2. Open [https://apex.arwam.com/](https://apex.arwam.com/) directly on an Android phone, tablet, or desktop browser.
+3. Select the original `v1.18.1` `.apk` and tap **Patch APK**. Patching and APK v1 + v2 signing run 100% locally inside a browser Web Worker via WebCrypto. Nothing is uploaded to any server.
+4. Download `MassEffect_APEX_HQ_1.18.1_arm64_patched.apk` and open it on Android. If Google Play Protect shows *"Unrecognized app developer"* (because the APK is signed locally in your browser rather than with EA's Play Store key), tap **More details -> Install anyway**.
+
+## Open-Source & Copyright Cleanliness
+
+- **Live Web App**: [https://apex.arwam.com/](https://apex.arwam.com/)
+- **Source Repository**: [https://github.com/Aellinsar/mea-apex-patcher](https://github.com/Aellinsar/mea-apex-patcher)
+- **Author**: [ARWAM](https://arwam.com/)
+- **License**: MIT License (contains zero proprietary EA/BioWare APK, DEX, JS bundle, or art assets; all patched runtime libraries are open-source under MIT, BSD, Apache-2.0, Zlib, and Android NDK licenses).

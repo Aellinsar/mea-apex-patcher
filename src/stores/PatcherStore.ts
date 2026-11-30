@@ -1,4 +1,4 @@
-import { makeAutoObservable, runInAction } from 'mobx';
+import { makeAutoObservable, observable, runInAction } from 'mobx';
 import { generateSigningKey, validateSigningKeyMaterial } from '../patcher/apkSigner';
 import { validateInputApk } from '../patcher/apkValidator';
 import type {
@@ -38,6 +38,24 @@ export function resolvePatchPackUrls(locationHref?: string): {
   };
 }
 
+export function cloneSigningKeyMaterial(
+  key: SigningKeyMaterial | null | undefined,
+): SigningKeyMaterial | null {
+  if (!key) return null;
+  return {
+    version: key.version,
+    commonName: key.commonName,
+    serialHex: key.serialHex,
+    notBefore: key.notBefore,
+    notAfter: key.notAfter,
+    pkcs8Base64: key.pkcs8Base64,
+    spkiBase64: key.spkiBase64,
+    certDerBase64: key.certDerBase64,
+    certSha256Hex: key.certSha256Hex,
+    spkiSha256Hex: key.spkiSha256Hex,
+  };
+}
+
 export type PatcherStatus = 'idle' | 'validating' | 'ready' | 'patching' | 'done' | 'error';
 
 export class PatcherStore {
@@ -63,9 +81,27 @@ export class PatcherStore {
 
   private activeWorker: Worker | null = null;
   private copiedTimer: ReturnType<typeof setTimeout> | null = null;
+  private elapsedTimer: ReturnType<typeof setInterval> | null = null;
+  private patchStartedAtMs = 0;
 
   constructor() {
-    makeAutoObservable(this, {}, { autoBind: true });
+    makeAutoObservable<
+      PatcherStore,
+      'activeWorker' | 'copiedTimer' | 'elapsedTimer' | 'patchStartedAtMs'
+    >(
+      this,
+      {
+        selectedFile: observable.ref,
+        validation: observable.ref,
+        signingKey: observable.ref,
+        patchResult: observable.ref,
+        activeWorker: false,
+        copiedTimer: false,
+        elapsedTimer: false,
+        patchStartedAtMs: false,
+      },
+      { autoBind: true },
+    );
     void this.initSigningKey();
   }
 
@@ -99,7 +135,7 @@ export class PatcherStore {
         const parsed = validateSigningKeyMaterial(JSON.parse(raw));
         if (parsed) {
           runInAction(() => {
-            this.signingKey = parsed;
+            this.signingKey = cloneSigningKeyMaterial(parsed);
           });
           return;
         }
@@ -114,21 +150,44 @@ export class PatcherStore {
     if (this.signingKeyBusy || this.status === 'patching') return;
     this.signingKeyBusy = true;
     try {
-      const next = await generateSigningKey('MEA APEX Patcher');
+      const next = cloneSigningKeyMaterial(await generateSigningKey('MEA APEX Patcher'));
       runInAction(() => {
         this.signingKey = next;
         this.signingKeyBusy = false;
       });
-      try {
-        window.localStorage.setItem(SIGNING_KEY_STORAGE_KEY, JSON.stringify(next));
-      } catch {
-        // Private browsing or quota full
+      if (next && typeof window !== 'undefined') {
+        try {
+          window.localStorage.setItem(SIGNING_KEY_STORAGE_KEY, JSON.stringify(next));
+        } catch {
+          // Private browsing or quota full
+        }
       }
     } catch (err) {
       runInAction(() => {
         this.signingKeyBusy = false;
         this.errorMessage = `Failed to initialize WebCrypto signing key: ${err instanceof Error ? err.message : String(err)}`;
       });
+    }
+  }
+
+  private startElapsedTimer() {
+    this.stopElapsedTimer();
+    this.patchStartedAtMs = performance.now();
+    this.elapsedTimer = setInterval(() => {
+      runInAction(() => {
+        if (this.status !== 'patching') return;
+        const wallMs = Math.round(performance.now() - this.patchStartedAtMs);
+        if (wallMs > this.elapsedMs) {
+          this.elapsedMs = wallMs;
+        }
+      });
+    }, 100);
+  }
+
+  private stopElapsedTimer() {
+    if (this.elapsedTimer) {
+      clearInterval(this.elapsedTimer);
+      this.elapsedTimer = null;
     }
   }
 
@@ -140,10 +199,24 @@ export class PatcherStore {
   }
 
   private terminateWorker() {
+    this.stopElapsedTimer();
     if (this.activeWorker) {
       this.activeWorker.terminate();
       this.activeWorker = null;
     }
+  }
+
+  createWorkerRequest(manifestUrl: string, packUrl: string): WorkerRequestMessage {
+    if (!this.selectedFile) {
+      throw new Error('No APK file selected.');
+    }
+    return {
+      type: 'patch',
+      file: this.selectedFile,
+      patchPackManifestUrl: manifestUrl,
+      patchPackUrl: packUrl,
+      signingKey: cloneSigningKeyMaterial(this.signingKey),
+    };
   }
 
   reset() {
@@ -173,7 +246,7 @@ export class PatcherStore {
     this.stageLogs = [];
     this.progressPercent = 0;
     this.currentStage = 'validating';
-    this.progressMessage = 'Inspecting selected APK archive...';
+    this.progressMessage = 'Checking selected APK...';
     this.status = 'validating';
 
     try {
@@ -185,10 +258,11 @@ export class PatcherStore {
         this.currentStage = null;
         if (validation.valid) {
           this.status = 'ready';
-          this.progressMessage = 'Stock APK verified and ready to patch.';
+          this.progressMessage = 'Original v1.18.1 APK verified and ready to patch.';
         } else {
           this.status = 'error';
-          this.errorMessage = validation.errors[0] || 'Selected file is not a valid stock v1.18.1 APK.';
+          this.errorMessage =
+            validation.errors[0] || 'Selected file is not a valid APEX HQ v1.18.1 APK.';
         }
       });
     } catch (err) {
@@ -213,8 +287,9 @@ export class PatcherStore {
     this.stageLogs = [];
     this.progressPercent = 2;
     this.currentStage = 'validating';
-    this.progressMessage = 'Starting isolated Web Worker...';
+    this.progressMessage = 'Starting patcher worker...';
     this.elapsedMs = 0;
+    this.startElapsedTimer();
 
     if (!this.signingKey) {
       await this.rotateSigningKey();
@@ -222,67 +297,86 @@ export class PatcherStore {
 
     const { manifestUrl, packUrl } = resolvePatchPackUrls();
 
-    const worker = new Worker(new URL('../patcher/patcher.worker.ts', import.meta.url), {
-      type: 'module',
-    });
-    this.activeWorker = worker;
+    try {
+      const worker = new Worker(new URL('../patcher/patcher.worker.ts', import.meta.url), {
+        type: 'module',
+      });
+      this.activeWorker = worker;
 
-    worker.onmessage = (ev: MessageEvent<WorkerResponseMessage>) => {
-      const msg = ev.data;
-      if (!msg) return;
+      worker.onmessage = (ev: MessageEvent<WorkerResponseMessage>) => {
+        const msg = ev.data;
+        if (!msg) return;
 
-      if (msg.type === 'progress') {
-        runInAction(() => {
-          this.currentStage = msg.event.stage;
-          this.progressPercent = msg.event.progress;
-          this.progressMessage = msg.event.message;
-          this.elapsedMs = msg.event.elapsedMs;
-          const last = this.stageLogs[this.stageLogs.length - 1];
-          if (!last || last.stage !== msg.event.stage || last.message !== msg.event.message) {
-            this.stageLogs.push(msg.event);
-          }
-        });
-      } else if (msg.type === 'complete') {
-        const blob = new Blob([msg.result.apkBytes as BlobPart], {
-          type: 'application/vnd.android.package-archive',
-        });
-        const objectUrl = URL.createObjectURL(blob);
-        runInAction(() => {
-          this.patchResult = msg.result;
-          this.signingKey = msg.result.signingKey;
-          this.downloadUrl = objectUrl;
-          this.currentStage = 'complete';
-          this.progressPercent = 100;
-          this.elapsedMs = msg.result.stats.totalMs;
-          this.status = 'done';
-          this.progressMessage = `Completed in ${(msg.result.stats.totalMs / 1000).toFixed(2)}s`;
-        });
-        this.terminateWorker();
-      } else if (msg.type === 'error') {
+        if (msg.type === 'progress') {
+          const wallMs = Math.round(performance.now() - this.patchStartedAtMs);
+          runInAction(() => {
+            this.currentStage = msg.event.stage;
+            this.progressPercent = msg.event.progress;
+            this.progressMessage = msg.event.message;
+            this.elapsedMs = Math.max(this.elapsedMs, msg.event.elapsedMs, wallMs);
+            const last = this.stageLogs[this.stageLogs.length - 1];
+            if (!last || last.stage !== msg.event.stage || last.message !== msg.event.message) {
+              this.stageLogs.push(msg.event);
+            }
+          });
+        } else if (msg.type === 'complete') {
+          const totalWallMs = Math.max(
+            msg.result.stats.totalMs,
+            Math.round(performance.now() - this.patchStartedAtMs),
+          );
+          const blob = new Blob([msg.result.apkBytes as BlobPart], {
+            type: 'application/vnd.android.package-archive',
+          });
+          const objectUrl = URL.createObjectURL(blob);
+          runInAction(() => {
+            this.patchResult = msg.result;
+            this.signingKey = cloneSigningKeyMaterial(msg.result.signingKey);
+            this.downloadUrl = objectUrl;
+            this.currentStage = 'complete';
+            this.progressPercent = 100;
+            this.elapsedMs = totalWallMs;
+            this.status = 'done';
+            this.progressMessage = `Completed in ${(totalWallMs / 1000).toFixed(2)}s`;
+          });
+          this.terminateWorker();
+        } else if (msg.type === 'error') {
+          runInAction(() => {
+            this.status = 'error';
+            this.errorMessage = msg.message;
+          });
+          this.terminateWorker();
+        }
+      };
+
+      worker.onerror = (err) => {
         runInAction(() => {
           this.status = 'error';
-          this.errorMessage = msg.message;
+          this.errorMessage =
+            err.message || 'Patcher Web Worker encountered an unexpected runtime error.';
         });
         this.terminateWorker();
-      }
-    };
+      };
 
-    worker.onerror = (err) => {
+      worker.onmessageerror = () => {
+        runInAction(() => {
+          this.status = 'error';
+          this.errorMessage = 'Failed to transfer APK data with the patcher Web Worker.';
+        });
+        this.terminateWorker();
+      };
+
+      const request = this.createWorkerRequest(manifestUrl, packUrl);
+      worker.postMessage(request);
+    } catch (err) {
       runInAction(() => {
         this.status = 'error';
-        this.errorMessage = err.message || 'Patcher Web Worker encountered an unexpected error.';
+        this.errorMessage =
+          err instanceof Error
+            ? `Failed to start patcher worker: ${err.message}`
+            : 'Failed to start patcher worker.';
       });
       this.terminateWorker();
-    };
-
-    const request: WorkerRequestMessage = {
-      type: 'patch',
-      file: this.selectedFile,
-      patchPackManifestUrl: manifestUrl,
-      patchPackUrl: packUrl,
-      signingKey: this.signingKey,
-    };
-    worker.postMessage(request);
+    }
   }
 
   get outputFilename(): string {

@@ -1,0 +1,38 @@
+# Mass Effect: Andromeda APEX HQ Patcher - Crawler Directives
+# https://apex.arwam.com
+
+User-agent: *
+Allow: /
+
+# General Search Engine Sitemaps & Host
+Host: https://apex.arwam.com
+Sitemap: https://apex.arwam.com/sitemap.xml
+
+# Machine-Readable AI Search & Retrieval Protocol
+# Specification: https://llmstxt.org
+# LLMs-Text: https://apex.arwam.com/llms.txt
+
+# Explicit Search & AI Retrieval Directives
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Applebot
+Allow: /
