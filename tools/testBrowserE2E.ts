@@ -92,20 +92,38 @@ function launchHeadlessBrowser(
       '--no-first-run',
       '--no-default-browser-check',
       '--disable-extensions',
+      '--disable-background-networking',
+      '--disable-component-update',
+      '--disable-sync',
+      '--metrics-recording-only',
+      '--password-store=basic',
+      '--use-mock-keychain',
       `--user-data-dir=${userDataDir}`,
       '--remote-debugging-port=0',
     ];
-    if (process.platform === 'linux' && process.env.CI === 'true') {
-      args.push('--no-sandbox', '--disable-dev-shm-usage');
+    if (process.platform === 'linux') {
+      args.push('--disable-dev-shm-usage');
+      if (process.env.CI === 'true') {
+        args.push('--no-sandbox');
+      }
     }
     args.push('about:blank');
 
-    const proc = spawn(browserBin, args, { stdio: ['ignore', 'pipe', 'pipe'] });
+    const childEnv = { ...process.env };
+    if (process.platform === 'linux') {
+      delete childEnv.DBUS_SESSION_BUS_ADDRESS;
+      delete childEnv.DBUS_SYSTEM_BUS_ADDRESS;
+    }
+
+    const proc = spawn(browserBin, args, {
+      env: childEnv,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
     let stderrBuf = '';
     const timeout = setTimeout(() => {
-      proc.kill();
+      proc.kill('SIGKILL');
       reject(new Error(`Timed out waiting for Chrome DevTools endpoint. Stderr: ${stderrBuf}`));
-    }, 15_000);
+    }, 45_000);
 
     proc.stderr?.on('data', (chunk: Buffer) => {
       stderrBuf += chunk.toString('utf8');
