@@ -127,20 +127,115 @@ const MODULE_2147_SPECS: readonly ModuleReplacementSpec[] = [
   },
 ];
 
+const MODULE_527_SPECS: readonly ModuleReplacementSpec[] = [
+  {
+    label: 'perMissionModalRouteKey',
+    target:
+      '{key:"push",value:function(e,a){var t=arguments.length>2&&void 0!==arguments[2]?arguments[2]:{},n={key:(0,l.default)(a.screenName),view:a,props:t};p.default.dispatch({actionType:r.PUSH,target:e,route:n})}}',
+    replacement:
+      '{key:"push",value:function(e,a){var t=arguments.length>2&&void 0!==arguments[2]?arguments[2]:{},i=a&&"MissionCompleteModal"===a.screenName&&t&&t.mission?a.screenName+":"+(t.mission.team&&t.mission.team.id||"")+":"+(t.mission.name||""):a.screenName,n={key:(0,l.default)(i),view:a,props:t};p.default.dispatch({actionType:r.PUSH,target:e,route:n})}}',
+  },
+];
+
 const MODULE_2182_SPECS: readonly ModuleReplacementSpec[] = [
   {
-    label: 'loadStrikeTeams401',
+    label: 'mutationStateInit',
     target:
-      'if(!t.ok){r.next=19;break}return r.next=14,regeneratorRuntime.awrap(t.json());case 14:a=r.sent,s.default.dispatch({actionType:"LOAD_STRIKE_TEAMS"',
+      'u=function(){function e(){var t=this;babelHelpers.classCallCheck(this,e),this.purchaseStrikeTeamWithMissionCurrency=function(e){return t.purchaseStrikeTeam(e,"MissionCurrency")}}',
     replacement:
-      'if(!t.ok){401===t.status&&s.default.dispatch({actionType:"API_ERROR",data:{response:t,message:null}}),r.next=19;break}return r.next=14,regeneratorRuntime.awrap(t.json());case 14:a=r.sent,s.default.dispatch({actionType:"LOAD_STRIKE_TEAMS"',
+      'u=function(){function e(){var t=this;babelHelpers.classCallCheck(this,e),this._mutSeq=0,this._loadFlight=null,this._loadFlightSeq=-1,this._loadFlightSid="",this._inFlightResolve={},this._resolvedMissions={},this._bumpMut=function(){return++t._mutSeq},this.purchaseStrikeTeamWithMissionCurrency=function(e){return t.purchaseStrikeTeam(e,"MissionCurrency")}}',
   },
   {
-    label: 'finishSquadsMissionErrors',
+    label: 'setStrikeTeamNameFence',
     target:
-      'case 20:409===r.status?s.default.dispatch({actionType:"MISSION_COLLECT_ERROR",data:{squadId:e,missionId:t}}):s.default.dispatch({actionType:"API_ERROR",data:{response:r,message:null}});case 21:',
+      '{key:"setStrikeTeamNameById",value:function(e,t,a){var r;return regeneratorRuntime.async(function(n){for(;;)switch(n.prev=n.next){case 0:return r=void 0,n.prev=1,n.next=4,regeneratorRuntime.awrap((0,i.PostStrikeTeamsName)()',
     replacement:
-      'case 20:401===r.status?s.default.dispatch({actionType:"API_ERROR",data:{response:r,message:null}}):409===r.status?r.json().then(function(a){var n=a&&a.reason?String(a.reason):null;s.default.dispatch({actionType:"MISSION_COLLECT_ERROR",data:{response:r,squadId:e,missionId:t,message:n,plainText:!!n}})},function(){s.default.dispatch({actionType:"MISSION_COLLECT_ERROR",data:{response:r,squadId:e,missionId:t}})}):r.json().then(function(e){var t=e&&e.reason?String(e.reason):null;s.default.dispatch({actionType:"API_ERROR",data:{response:r,message:t,plainText:!!t}})},function(){s.default.dispatch({actionType:"API_ERROR",data:{response:r,message:null}})});case 21:',
+      '{key:"setStrikeTeamNameById",value:function(e,t,a){var r;return regeneratorRuntime.async(function(n){for(;;)switch(n.prev=n.next){case 0:return this._bumpMut(),r=void 0,n.prev=1,n.next=4,regeneratorRuntime.awrap((0,i.PostStrikeTeamsName)()',
+  },
+  {
+    label: 'purchaseStrikeTeamFence',
+    target:
+      '{key:"purchaseStrikeTeam",value:function(e,t){var a,r,n;return regeneratorRuntime.async(function(u){for(;;)switch(u.prev=u.next){case 0:return a=void 0,u.prev=1,u.next=4,regeneratorRuntime.awrap((0,i.PostStrikeTeamsPurchase)()',
+    replacement:
+      '{key:"purchaseStrikeTeam",value:function(e,t){var a,r,n;return regeneratorRuntime.async(function(u){for(;;)switch(u.prev=u.next){case 0:return this._bumpMut(),a=void 0,u.prev=1,u.next=4,regeneratorRuntime.awrap((0,i.PostStrikeTeamsPurchase)()',
+  },
+  {
+    label: 'loadStrikeTeamsCoalesceAndStaleFence',
+    target:
+      '{key:"loadStrikeTeams",value:function(e){var t,a;return regeneratorRuntime.async(function(r){for(;;)switch(r.prev=r.next){case 0:return t=void 0,r.prev=1,r.next=4,regeneratorRuntime.awrap((0,i.GetStrikeTeams)().setOrbitSID(e).fetch());case 4:t=r.sent,r.next=11;break;case 7:return r.prev=7,r.t0=r.catch(1),s.default.dispatch({actionType:"CONNECTION_ERROR"}),r.abrupt("return");case 11:if(!t.ok){r.next=19;break}return r.next=14,regeneratorRuntime.awrap(t.json());case 14:a=r.sent,s.default.dispatch({actionType:"LOAD_STRIKE_TEAMS",data:a.teams.list}),s.default.dispatch({actionType:"LOAD_STRIKE_TEAMS_REWARDS",data:{limit:a.inventoryItemLimit,count:a.inventoryItemCount}}),s.default.dispatch({actionType:"LOAD_MAX_TEAM_CAP",data:a.teams.cap}),s.default.dispatch({actionType:"LOAD_NEXT_TEAM_PURCHASE_COST",data:a.nextPurchaseCosts});case 19:case"end":return r.stop()}},null,this,[[1,7]])}}',
+    replacement:
+      '{key:"loadStrikeTeams",value:function(e){var t,a,o=this;if(o._loadFlight&&o._loadFlightSeq===o._mutSeq&&o._loadFlightSid===e)return o._loadFlight;var c=o._mutSeq,p=regeneratorRuntime.async(function(r){for(;;)switch(r.prev=r.next){case 0:return t=void 0,r.prev=1,r.next=4,regeneratorRuntime.awrap((0,i.GetStrikeTeams)().setOrbitSID(e).fetch());case 4:t=r.sent,r.next=11;break;case 7:return r.prev=7,r.t0=r.catch(1),o._loadFlight===p&&(o._loadFlight=null),c===o._mutSeq&&s.default.dispatch({actionType:"CONNECTION_ERROR"}),r.abrupt("return");case 11:if(!t.ok){o._loadFlight===p&&(o._loadFlight=null),401===t.status&&(o._inFlightResolve={},o._resolvedMissions={},s.default.dispatch({actionType:"API_ERROR",data:{response:t,message:null}})),r.next=19;break}return r.next=14,regeneratorRuntime.awrap(t.json());case 14:if(o._loadFlight===p&&(o._loadFlight=null),a=r.sent,c!==o._mutSeq){o._loadFlight||o.loadStrikeTeams(e),r.next=19;break}var d=Date.now();Array.isArray(a&&a.teams&&a.teams.list)&&a.teams.list.forEach(function(e){if(e&&e.id){var t=o._resolvedMissions[e.id];t&&(!e.mission||d-t.ts>3e4||e.mission.name!==t.missionId?delete o._resolvedMissions[e.id]:delete e.mission)}}),s.default.dispatch({actionType:"LOAD_STRIKE_TEAMS",data:a.teams.list}),s.default.dispatch({actionType:"LOAD_STRIKE_TEAMS_REWARDS",data:{limit:a.inventoryItemLimit,count:a.inventoryItemCount}}),s.default.dispatch({actionType:"LOAD_MAX_TEAM_CAP",data:a.teams.cap}),s.default.dispatch({actionType:"LOAD_NEXT_TEAM_PURCHASE_COST",data:a.nextPurchaseCosts});case 19:case"end":return r.stop()}},null,this,[[1,7]]);return o._loadFlight=p,o._loadFlightSeq=c,o._loadFlightSid=e,p}}',
+  },
+  {
+    label: 'equiptStrikeTeamFence',
+    target:
+      '{key:"equiptStrikeTeam",value:function(e,t,a){var r,n,u;return regeneratorRuntime.async(function(o){for(;;)switch(o.prev=o.next){case 0:return r=void 0,o.prev=1,o.next=4,regeneratorRuntime.awrap((0,i.PostStrikeTeamsToEquipmentName)()',
+    replacement:
+      '{key:"equiptStrikeTeam",value:function(e,t,a){var r,n,u;return regeneratorRuntime.async(function(o){for(;;)switch(o.prev=o.next){case 0:return this._bumpMut(),r=void 0,o.prev=1,o.next=4,regeneratorRuntime.awrap((0,i.PostStrikeTeamsToEquipmentName)()',
+  },
+  {
+    label: 'retireStrikeTeamFence',
+    target:
+      '{key:"retireStrikeTeam",value:function(e,t){var a;return regeneratorRuntime.async(function(r){for(;;)switch(r.prev=r.next){case 0:return a=void 0,r.prev=1,r.next=4,regeneratorRuntime.awrap((0,i.PostStrikeTeamsRetire)()',
+    replacement:
+      '{key:"retireStrikeTeam",value:function(e,t){var a;return regeneratorRuntime.async(function(r){for(;;)switch(r.prev=r.next){case 0:return this._bumpMut(),delete this._resolvedMissions[e],delete this._inFlightResolve[e],a=void 0,r.prev=1,r.next=4,regeneratorRuntime.awrap((0,i.PostStrikeTeamsRetire)()',
+  },
+  {
+    label: 'sendSquadOnMissionFence',
+    target:
+      '{key:"sendSquadOnMission",value:function(e,t,a,r){var n,c;return regeneratorRuntime.async(function(u){for(;;)switch(u.prev=u.next){case 0:return n=void 0,u.prev=1,u.next=4,regeneratorRuntime.awrap((0,i.PostStrikeTeamsToMissionName)()',
+    replacement:
+      '{key:"sendSquadOnMission",value:function(e,t,a,r){var n,c;return regeneratorRuntime.async(function(u){for(;;)switch(u.prev=u.next){case 0:return this._bumpMut(),e&&e.id&&delete this._resolvedMissions[e.id],n=void 0,u.prev=1,u.next=4,regeneratorRuntime.awrap((0,i.PostStrikeTeamsToMissionName)()',
+  },
+  {
+    label: 'finishSquadsMissionDedupeAndErrors',
+    target:
+      '{key:"finishSquadsMission",value:function(e,t,a){var r,n,c;return regeneratorRuntime.async(function(u){for(;;)switch(u.prev=u.next){case 0:return r=void 0,u.prev=1,n=(0,i.PostStrikeTeamsResolve)().setOrbitSID(a).setTeamId(e),u.next=5,regeneratorRuntime.awrap(n.fetch());case 5:r=u.sent,u.next=12;break;case 8:return u.prev=8,u.t0=u.catch(1),s.default.dispatch({actionType:"API_ERROR",data:{message:u.t0.gameActive?"Error_game_concurrent":"Error_request_failed"}}),u.abrupt("return");case 12:if(!r.ok){u.next=20;break}return u.next=15,regeneratorRuntime.awrap(r.json());case 15:c=u.sent,s.default.dispatch({actionType:"FINISHED_SQUADS_MISSION",data:{squadId:e,missionId:t,summary:c}}),c.traitsAcquired&&c.traitsAcquired.length&&this.loadSuccessRate(a),u.next=21;break;case 20:409===r.status?s.default.dispatch({actionType:"MISSION_COLLECT_ERROR",data:{squadId:e,missionId:t}}):s.default.dispatch({actionType:"API_ERROR",data:{response:r,message:null}});case 21:case"end":return u.stop()}},null,this,[[1,8]])}}',
+    replacement:
+      '{key:"finishSquadsMission",value:function(e,t,a){var r,n,c,o=this;return regeneratorRuntime.async(function(u){for(;;)switch(u.prev=u.next){case 0:if(o._inFlightResolve[e]||o._resolvedMissions[e]&&o._resolvedMissions[e].missionId===t&&Date.now()-o._resolvedMissions[e].ts<3e4)return u.abrupt("return");return o._inFlightResolve[e]=!0,o._bumpMut(),r=void 0,u.prev=1,n=(0,i.PostStrikeTeamsResolve)().setOrbitSID(a).setTeamId(e),u.next=5,regeneratorRuntime.awrap(n.fetch());case 5:r=u.sent,u.next=12;break;case 8:return u.prev=8,u.t0=u.catch(1),delete o._inFlightResolve[e],s.default.dispatch({actionType:"API_ERROR",data:{message:u.t0.gameActive?"Error_game_concurrent":"Error_request_failed"}}),u.abrupt("return");case 12:if(!r.ok){u.next=20;break}return u.next=15,regeneratorRuntime.awrap(r.json());case 15:delete o._inFlightResolve[e],o._resolvedMissions[e]={missionId:t,ts:Date.now()},c=u.sent,s.default.dispatch({actionType:"FINISHED_SQUADS_MISSION",data:{squadId:e,missionId:t,summary:c}}),c.traitsAcquired&&c.traitsAcquired.length&&this.loadSuccessRate(a),u.next=21;break;case 20:delete o._inFlightResolve[e],401===r.status?(o._inFlightResolve={},o._resolvedMissions={},s.default.dispatch({actionType:"API_ERROR",data:{response:r,message:null}})):409===r.status?r.json().then(function(a){var n=a&&a.reason?String(a.reason):null;s.default.dispatch({actionType:"MISSION_COLLECT_ERROR",data:{response:r,squadId:e,missionId:t,message:n,plainText:!!n}})},function(){s.default.dispatch({actionType:"MISSION_COLLECT_ERROR",data:{response:r,squadId:e,missionId:t}})}):r.json().then(function(e){var t=e&&e.reason?String(e.reason):null;s.default.dispatch({actionType:"API_ERROR",data:{response:r,message:t,plainText:!!t}})},function(){s.default.dispatch({actionType:"API_ERROR",data:{response:r,message:null}})});case 21:case"end":return u.stop()}},null,this,[[1,8]])}}',
+  },
+  {
+    label: 'viewedMissionResultSquadId',
+    target:
+      '{key:"viewedMissionResult",value:function(e){s.default.dispatch({actionType:"VIEWED_MISSION_RESULT",data:{missionId:e}})}}',
+    replacement:
+      '{key:"viewedMissionResult",value:function(e,t){s.default.dispatch({actionType:"VIEWED_MISSION_RESULT",data:{missionId:e,squadId:t}})}}',
+  },
+  {
+    label: 'clearStrikeTeamStoreResetFence',
+    target:
+      '{key:"clearStrikeTeamStore",value:function(){return regeneratorRuntime.async(function(e){for(;;)switch(e.prev=e.next){case 0:s.default.dispatch({actionType:"CLEAR_STRIKE_TEAM_STORE"});case 1:case"end":return e.stop()}},null,this)}}',
+    replacement:
+      '{key:"clearStrikeTeamStore",value:function(){return regeneratorRuntime.async(function(e){for(;;)switch(e.prev=e.next){case 0:this._bumpMut(),this._loadFlight=null,this._inFlightResolve={},this._resolvedMissions={},s.default.dispatch({actionType:"CLEAR_STRIKE_TEAM_STORE"});case 1:case"end":return e.stop()}},null,this)}}',
+  },
+];
+
+const MODULE_2225_SPECS: readonly ModuleReplacementSpec[] = [
+  {
+    label: 'safeUpdateStrikeTeamOnResolve',
+    target:
+      'function u(e){var t=y.findIndex(function(t){return t.id===e.team.id}),n=y.find(function(t){return t.id===e.team.id});e.team.liveMission=n.liveMission,y[t]=e.team}',
+    replacement:
+      'function u(e){var t=y.findIndex(function(t){return t.id===e.team.id}),n=y.find(function(t){return t.id===e.team.id});n&&(e.team.liveMission=n.liveMission),-1!==t&&(y[t]=e.team)}',
+  },
+  {
+    label: 'squadScopedViewedMissionResult',
+    target:
+      'function E(e){var t=x.find(function(t){return t.id===e});if(t){delete y.find(function(e){return e.id===t.team.id}).mission,x.splice(x.indexOf(t),1)}}',
+    replacement:
+      'function E(e,n){var t=x.find(function(t){return t.id===e&&(!n||t.team&&t.team.id===n)});if(t){var a=y.find(function(e){return e.id===t.team.id});a&&delete a.mission,x.splice(x.indexOf(t),1)}}',
+  },
+  {
+    label: 'squadScopedGetMissionResults',
+    target:
+      '{key:"getMissionResults",value:function(e){return I.default.cloneDeep(x.find(function(t){return t.id===e}))}}',
+    replacement:
+      '{key:"getMissionResults",value:function(e,n){return I.default.cloneDeep(x.find(function(t){return t.id===e&&(!n||t.team&&t.team.id===n)}))}}',
+  },
+  {
+    label: 'dispatchViewedMissionResultSquadId',
+    target: 'case"VIEWED_MISSION_RESULT":E(e.data.missionId),P.emitChange();break;',
+    replacement: 'case"VIEWED_MISSION_RESULT":E(e.data.missionId,e.data.squadId),P.emitChange();break;',
   },
 ];
 
@@ -173,17 +268,41 @@ const MODULE_2466_SPECS: readonly ModuleReplacementSpec[] = [
     target:
       'a.onChange=a.initialize,a.state={openModal:!1,loading:!0,inBackground:!1},a}return babelHelpers.inherits(t,e),babelHelpers.createClass(t,[{key:"componentDidMount",value:function(){_.default.addChangeListener(this.onChange),v.default.addChangeListener(this.onChange),k.default.addChangeListener(this.onChange),O.default.addChangeListener(this.onChange),T.default.addChangeListener(this.onTabSelect,"JUMPTO_TAB"),this.initializeData(),this.initialize()}},{key:"componentWillUnmount",value:function(){_.default.removeChangeListener(this.onChange),v.default.removeChangeListener(this.onChange),k.default.removeChangeListener(this.onChange),O.default.removeChangeListener(this.onChange),T.default.removeChangeListener(this.onTabSelect,"JUMPTO_TAB")}}',
     replacement:
-      'a.onChange=a.initialize,a.handleAppState=function(e){var t=f.default.getOrbitToken();"active"===e&&!a.state.inBackground&&t&&t.sessionId&&a.initializeData()},a.state={openModal:!1,loading:!0,inBackground:!1},a}return babelHelpers.inherits(t,e),babelHelpers.createClass(t,[{key:"componentDidMount",value:function(){r.AppState.addEventListener("change",this.handleAppState),_.default.addChangeListener(this.onChange),v.default.addChangeListener(this.onChange),k.default.addChangeListener(this.onChange),O.default.addChangeListener(this.onChange),T.default.addChangeListener(this.onTabSelect,"JUMPTO_TAB"),this.initializeData(),this.initialize()}},{key:"componentWillUnmount",value:function(){r.AppState.removeEventListener("change",this.handleAppState),_.default.removeChangeListener(this.onChange),v.default.removeChangeListener(this.onChange),k.default.removeChangeListener(this.onChange),O.default.removeChangeListener(this.onChange),T.default.removeChangeListener(this.onTabSelect,"JUMPTO_TAB")}}',
+      'a.onChange=a.initialize,a.handleAppState=function(e){var t=f.default.getOrbitToken();"active"===e&&T.default.getActiveRouteKey()===C.TARGETS.STRIKETEAMS&&t&&t.sessionId&&a.initializeData()},a.state={openModal:!1,loading:!0,inBackground:!1},a}return babelHelpers.inherits(t,e),babelHelpers.createClass(t,[{key:"componentDidMount",value:function(){r.AppState.addEventListener("change",this.handleAppState),_.default.addChangeListener(this.onChange),v.default.addChangeListener(this.onChange),k.default.addChangeListener(this.onChange),O.default.addChangeListener(this.onChange),T.default.addChangeListener(this.onTabSelect,"JUMPTO_TAB"),this.initializeData(),this.initialize()}},{key:"componentWillUnmount",value:function(){r.AppState.removeEventListener("change",this.handleAppState),_.default.removeChangeListener(this.onChange),v.default.removeChangeListener(this.onChange),k.default.removeChangeListener(this.onChange),O.default.removeChangeListener(this.onChange),T.default.removeChangeListener(this.onTabSelect,"JUMPTO_TAB")}}',
+  },
+];
+
+const MODULE_2467_SPECS: readonly ModuleReplacementSpec[] = [
+  {
+    label: 'multiTeamActiveMissionIsolation',
+    target:
+      'e.forEach(function(e){var i=t.find(function(t){return t.name===e.mission.name});i?(i.isActive=!0,i.team=e):(e.mission.liveMission.isActive=!0,e.mission.liveMission.team=e,t.push(e.mission.liveMission))})',
+    replacement:
+      'e.forEach(function(e){var i=t.find(function(t){return t.name===e.mission.name&&!t.isActive});i?(i.isActive=!0,i.team=e):e.mission.liveMission&&(e.mission.liveMission.isActive=!0,e.mission.liveMission.team=e,t.push(e.mission.liveMission))})',
+  },
+  {
+    label: 'perTeamMissionCardKey',
+    target:
+      's.map(function(e,t){return a.default.createElement(U.default,{mission:e,index:t,key:e.name,onPress:function(){v.default.push(p.TARGETS.STRIKETEAMS,x.default,{missionId:e.name})},onPressSend:function(){v.default.push(p.TARGETS.PARENT,k.default,{missionId:e.name})},onPressComplete:function(){v.default.push(p.TARGETS.PARENT,D.default,{mission:e,shouldResolve:!0})}})})',
+    replacement:
+      's.map(function(e,t){return a.default.createElement(U.default,{mission:e,index:t,key:e.team&&e.team.id?e.name+":"+e.team.id:e.name,onPress:function(){v.default.push(p.TARGETS.STRIKETEAMS,x.default,{missionId:e.name})},onPressSend:function(){v.default.push(p.TARGETS.PARENT,k.default,{missionId:e.name})},onPressComplete:function(){v.default.push(p.TARGETS.PARENT,D.default,{mission:e,shouldResolve:!0})}})})',
   },
 ];
 
 const MODULE_2469_SPECS: readonly ModuleReplacementSpec[] = [
   {
+    label: 'constructorSquadScopedResult',
+    target:
+      'var i=e.result||A.default.getMissionResults(e.mission.name),l=!!i,n=!l&&e.shouldResolve;',
+    replacement:
+      'var i=e.result||A.default.getMissionResults(e.mission.name,e.mission&&e.mission.team&&e.mission.team.id),l=!!i,n=!l&&e.shouldResolve;',
+  },
+  {
     label: 'shouldResolveResultTypoAndBackCleanup',
     target:
       'this.componentDidMount=function(){C.default.addChangeListener(e.onMissionResolveError),A.default.addChangeListener(e.onMissionResolved,"finished_st_mission"),e.props.shouldResolve&&!e.state.results&&e.resolveMission()},this.componentWillUnmount=function(){C.default.removeChangeListener(e.onMissionResolveError),A.default.removeChangeListener(e.onMissionResolved,"finished_st_mission")},this.resolveMission=function(){e.setState({resolving:!0},function(){var t=e.props.mission,a=m.default.getOrbitToken().sessionId;_.default.checkGameConcurrency(a,(0,s.convertToOrbitPlatform)(m.default.getActivePersonaPlatform())),G.default.finishSquadsMission(t.team.id,t.name,a)})},this.onMissionResolveError=function(){e.animation=S.hideNoAnimation},this.onMissionResolved=function(){var t=e.props.mission,a=A.default.getMissionResults(t.name);a&&e.setState({result:a,resolved:!0,resolving:!1})},this.onResolveFail=function(){e.setState({resolving:!1})},this.acceptResults=function(){var t=e.state.result;if(t){var a=m.default.getOrbitToken().sessionId;_.default.checkGameConcurrency(a,(0,s.convertToOrbitPlatform)(m.default.getActivePersonaPlatform())),G.default.viewedMissionResult(t.id),e.addCurrencies(),e.addRewards()}e.closeModal()}',
     replacement:
-      'e._finalizeResult=function(){var t=e.state.result;if(t&&!e._accepted){e._accepted=!0;var a=m.default.getOrbitToken().sessionId;_.default.checkGameConcurrency(a,(0,s.convertToOrbitPlatform)(m.default.getActivePersonaPlatform())),G.default.viewedMissionResult(t.id),e.addCurrencies(),e.addRewards()}},this.componentDidMount=function(){C.default.addChangeListener(e.onMissionResolveError),A.default.addChangeListener(e.onMissionResolved,"finished_st_mission"),e.props.shouldResolve&&!e.state.result&&e.resolveMission()},this.componentWillUnmount=function(){C.default.removeChangeListener(e.onMissionResolveError),A.default.removeChangeListener(e.onMissionResolved,"finished_st_mission"),e._finalizeResult()},this.resolveMission=function(){e._resolvingFlight||e.state.resolved||(e._resolvingFlight=!0,e.setState({resolving:!0},function(){var t=e.props.mission,a=m.default.getOrbitToken().sessionId,i=function(){G.default.finishSquadsMission(t.team.id,t.name,a)};Promise.resolve(_.default.checkGameConcurrency(a,(0,s.convertToOrbitPlatform)(m.default.getActivePersonaPlatform()))).then(i,i)}))},this.onMissionResolveError=function(){e._resolvingFlight=!1,e.animation=S.hideNoAnimation},this.onMissionResolved=function(){var t=e.props.mission,a=A.default.getMissionResults(t.name);a&&(e._resolvingFlight=!1,e.setState({result:a,resolved:!0,resolving:!1}))},this.onResolveFail=function(){e._resolvingFlight=!1,e.setState({resolving:!1})},this.acceptResults=function(){e._finalizeResult(),e.closeModal()}',
+      'e._finalizeResult=function(){var t=e.state.result;if(t&&!e._accepted){e._accepted=!0;var a=m.default.getOrbitToken().sessionId;_.default.checkGameConcurrency(a,(0,s.convertToOrbitPlatform)(m.default.getActivePersonaPlatform())),G.default.viewedMissionResult(t.id,t.team&&t.team.id||e.props.mission&&e.props.mission.team&&e.props.mission.team.id),e.addCurrencies(),e.addRewards()}},this.componentDidMount=function(){C.default.addChangeListener(e.onMissionResolveError),A.default.addChangeListener(e.onMissionResolved,"finished_st_mission"),e.props.shouldResolve&&!e.state.result&&e.resolveMission()},this.componentWillUnmount=function(){C.default.removeChangeListener(e.onMissionResolveError),A.default.removeChangeListener(e.onMissionResolved,"finished_st_mission"),e._finalizeResult()},this.resolveMission=function(){e._resolvingFlight||e.state.resolved||(e._resolvingFlight=!0,e.setState({resolving:!0},function(){var t=e.props.mission,a=m.default.getOrbitToken().sessionId,i=function(){G.default.finishSquadsMission(t.team.id,t.name,a)};Promise.resolve(_.default.checkGameConcurrency(a,(0,s.convertToOrbitPlatform)(m.default.getActivePersonaPlatform()))).then(i,i)}))},this.onMissionResolveError=function(){e._resolvingFlight=!1,e.animation=S.hideNoAnimation},this.onMissionResolved=function(){var t=e.props.mission,a=A.default.getMissionResults(t.name,t.team&&t.team.id);a&&(e._resolvingFlight=!1,e.setState({result:a,resolved:!0,resolving:!1}))},this.onResolveFail=function(){e._resolvingFlight=!1,e.setState({resolving:!1})},this.acceptResults=function(){e._finalizeResult(),e.closeModal()}',
   },
 ];
 
@@ -267,15 +386,18 @@ const MODULE_PATCH_SPECS: readonly ModulePatchSpec[] = [
   { moduleId: 72, moduleName: 'StyleSheet', replacements: MODULE_72_SPECS },
   { moduleId: 74, moduleName: 'Dimensions', replacements: MODULE_74_SPECS },
   { moduleId: 420, moduleName: 'GoogleAnalyticsBridge', replacements: MODULE_420_SPECS },
+  { moduleId: 527, moduleName: 'NavigationActions', replacements: MODULE_527_SPECS },
   { moduleId: 2135, moduleName: 'SettingsActions', replacements: MODULE_2135_SPECS },
   { moduleId: 2147, moduleName: 'LoginScreen', replacements: MODULE_2147_SPECS },
   { moduleId: 2159, moduleName: 'Onboarding', replacements: MODULE_2159_SPECS },
   { moduleId: 2160, moduleName: 'ConstrainedImage', replacements: MODULE_2160_SPECS },
   { moduleId: 2182, moduleName: 'StrikeTeamActions', replacements: MODULE_2182_SPECS },
   { moduleId: 2184, moduleName: 'NotificationSettings', replacements: MODULE_2184_SPECS },
+  { moduleId: 2225, moduleName: 'StrikeTeamStore', replacements: MODULE_2225_SPECS },
   { moduleId: 2226, moduleName: 'StrikeTeamTimer', replacements: MODULE_2226_SPECS },
   { moduleId: 2302, moduleName: 'InventoryActions', replacements: MODULE_2302_SPECS },
   { moduleId: 2466, moduleName: 'StrikeTeam', replacements: MODULE_2466_SPECS },
+  { moduleId: 2467, moduleName: 'MissionsTab', replacements: MODULE_2467_SPECS },
   { moduleId: 2469, moduleName: 'MissionCompleteModal', replacements: MODULE_2469_SPECS },
 ];
 
@@ -326,6 +448,14 @@ export function patchModule420(line: string): string {
 }
 
 /**
+ * Patch NavigationActions (Module 527) to scope MissionCompleteModal route keys by squad and
+ * mission so back-to-back debriefs do not collide with Transitioner's 300ms exit animation.
+ */
+export function patchModule527(line: string): string {
+  return applyModuleSpecs(line, 527, MODULE_527_SPECS);
+}
+
+/**
  * Patch SettingsActions (Module 2135) to persist notification toggles locally and
  * degrade gracefully if Orbit server-side GCM token registration fails.
  */
@@ -356,11 +486,18 @@ export function patchModule2184(line: string): string {
 }
 
 /**
- * Patch StrikeTeamActions (Module 2182) to propagate 401 session expiration and
- * surface server error reasons cleanly.
+ * Patch StrikeTeamActions (Module 2182) to coalesce concurrent loads, fence stale pre-mutation
+ * GET /striketeams responses, deduplicate finishSquadsMission, and propagate 401/409 errors.
  */
 export function patchModule2182(line: string): string {
   return applyModuleSpecs(line, 2182, MODULE_2182_SPECS);
+}
+
+/**
+ * Patch StrikeTeamStore (Module 2225) to scope mission results and viewed cleanup by squadId.
+ */
+export function patchModule2225(line: string): string {
+  return applyModuleSpecs(line, 2225, MODULE_2225_SPECS);
 }
 
 /**
@@ -379,15 +516,24 @@ export function patchModule2302(line: string): string {
 }
 
 /**
- * Patch StrikeTeam screen (Module 2466) to refresh stale strike data on AppState resume.
+ * Patch StrikeTeam screen (Module 2466) to refresh stale strike data on AppState resume
+ * only when the Strike Teams tab is active.
  */
 export function patchModule2466(line: string): string {
   return applyModuleSpecs(line, 2466, MODULE_2466_SPECS);
 }
 
 /**
- * Patch MissionCompleteModal (Module 2469) to fix the state typo and await concurrency
- * checks before resolving a finished strike mission.
+ * Patch MissionsTab (Module 2467) to isolate multiple Strike Teams running the same mission
+ * and key cards by mission + squadId.
+ */
+export function patchModule2467(line: string): string {
+  return applyModuleSpecs(line, 2467, MODULE_2467_SPECS);
+}
+
+/**
+ * Patch MissionCompleteModal (Module 2469) to fix the state typo, scope results by squadId,
+ * guard concurrent resolves, and finalize results on Android Back unmount.
  */
 export function patchModule2469(line: string): string {
   return applyModuleSpecs(line, 2469, MODULE_2469_SPECS);

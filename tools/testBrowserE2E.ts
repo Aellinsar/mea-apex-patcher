@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawn, type ChildProcess } from 'node:child_process';
+import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -391,13 +391,36 @@ test('Real headless Chrome E2E: built dist/ app validates files and patches APK 
       assert.deepEqual(cdp.consoleErrors, [], 'Expected zero console.error logs in Chrome E2E');
     }
   } finally {
+    try {
+      await cdp?.send('Browser.close');
+    } catch {
+      // Ignore if CDP socket already closed
+    }
     cdp?.close();
-    if (browserProc && !browserProc.killed) {
-      browserProc.kill();
+    if (browserProc?.pid) {
+      if (process.platform === 'win32') {
+        try {
+          execFileSync('taskkill.exe', ['/T', '/F', '/PID', String(browserProc.pid)], {
+            stdio: 'ignore',
+          });
+        } catch {
+          // Process already exited
+        }
+      } else if (!browserProc.killed) {
+        browserProc.kill('SIGKILL');
+      }
     }
     await new Promise<void>((resolve) => server.close(() => resolve()));
-    // Brief settle on Windows before removing Chrome profile lockfile
-    await sleep(250);
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    for (let attempt = 0; attempt < 8; attempt++) {
+      await sleep(250);
+      try {
+        fs.rmSync(tmpDir, { recursive: true, force: true });
+        break;
+      } catch (err: any) {
+        if (attempt === 7 && err?.code !== 'EPERM' && err?.code !== 'EBUSY') {
+          throw err;
+        }
+      }
+    }
   }
 });

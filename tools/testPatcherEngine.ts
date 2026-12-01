@@ -9,14 +9,17 @@ import { generateSigningKey, signApkV1AndV2 } from '../src/patcher/apkSigner';
 import {
   patchModule0,
   patchModule420,
+  patchModule527,
   patchModule2135,
   patchModule2147,
   patchModule2159,
   patchModule2182,
   patchModule2184,
+  patchModule2225,
   patchModule2226,
   patchModule2302,
   patchModule2466,
+  patchModule2467,
   patchModule2469,
   patchModuleDynamicDimensions,
 } from '../src/patcher/bundlePatcher';
@@ -342,18 +345,27 @@ test('bundlePatcher patches Module 2302 to propagate 401 and extract error reaso
   assert.equal(dispatches.at(-1)?.data.plainText, true);
 });
 
-test('bundlePatcher patches Module 2182 for 401 propagation and mission error reasons', async () => {
+test('bundlePatcher patches Module 2182 to coalesce loads, fence stale GET /striketeams, dedupe /resolve, and surface 401/409/500 errors', async () => {
   const snippet =
     '__d(function(e,t,a,r){Object.defineProperty(r,"__esModule",{value:!0});' +
-    'var n=t(424),s=babelHelpers.interopRequireDefault(n),i=t(430),u=function(){function e(){}return babelHelpers.createClass(e,[' +
-    '{key:"loadStrikeTeams",value:function(e){var t,a;return regeneratorRuntime.async(function(r){for(;;)switch(r.prev=r.next){case 0:return t=void 0,r.prev=1,r.next=4,regeneratorRuntime.awrap((0,i.GetStrikeTeams)().setOrbitSID(e).fetch());case 4:t=r.sent,r.next=11;break;case 7:return r.prev=7,r.t0=r.catch(1),s.default.dispatch({actionType:"CONNECTION_ERROR"}),r.abrupt("return");case 11:if(!t.ok){r.next=19;break}return r.next=14,regeneratorRuntime.awrap(t.json());case 14:a=r.sent,s.default.dispatch({actionType:"LOAD_STRIKE_TEAMS",data:a.teams.list});case 19:case"end":return r.stop()}},null,this,[[1,7]])}},' +
+    'var n=t(424),s=babelHelpers.interopRequireDefault(n),i=t(430),u=function(){function e(){var t=this;babelHelpers.classCallCheck(this,e),this.purchaseStrikeTeamWithMissionCurrency=function(e){return t.purchaseStrikeTeam(e,"MissionCurrency")}}return babelHelpers.createClass(e,[' +
+    '{key:"setStrikeTeamNameById",value:function(e,t,a){var r;return regeneratorRuntime.async(function(n){for(;;)switch(n.prev=n.next){case 0:return r=void 0,n.prev=1,n.next=4,regeneratorRuntime.awrap((0,i.PostStrikeTeamsName)().fetch());case 4:case"end":return n.stop()}},null,this)}},' +
+    '{key:"purchaseStrikeTeam",value:function(e,t){var a,r,n;return regeneratorRuntime.async(function(u){for(;;)switch(u.prev=u.next){case 0:return a=void 0,u.prev=1,u.next=4,regeneratorRuntime.awrap((0,i.PostStrikeTeamsPurchase)().fetch());case 4:case"end":return u.stop()}},null,this)}},' +
+    '{key:"loadStrikeTeams",value:function(e){var t,a;return regeneratorRuntime.async(function(r){for(;;)switch(r.prev=r.next){case 0:return t=void 0,r.prev=1,r.next=4,regeneratorRuntime.awrap((0,i.GetStrikeTeams)().setOrbitSID(e).fetch());case 4:t=r.sent,r.next=11;break;case 7:return r.prev=7,r.t0=r.catch(1),s.default.dispatch({actionType:"CONNECTION_ERROR"}),r.abrupt("return");case 11:if(!t.ok){r.next=19;break}return r.next=14,regeneratorRuntime.awrap(t.json());case 14:a=r.sent,s.default.dispatch({actionType:"LOAD_STRIKE_TEAMS",data:a.teams.list}),s.default.dispatch({actionType:"LOAD_STRIKE_TEAMS_REWARDS",data:{limit:a.inventoryItemLimit,count:a.inventoryItemCount}}),s.default.dispatch({actionType:"LOAD_MAX_TEAM_CAP",data:a.teams.cap}),s.default.dispatch({actionType:"LOAD_NEXT_TEAM_PURCHASE_COST",data:a.nextPurchaseCosts});case 19:case"end":return r.stop()}},null,this,[[1,7]])}},' +
+    '{key:"equiptStrikeTeam",value:function(e,t,a){var r,n,u;return regeneratorRuntime.async(function(o){for(;;)switch(o.prev=o.next){case 0:return r=void 0,o.prev=1,o.next=4,regeneratorRuntime.awrap((0,i.PostStrikeTeamsToEquipmentName)().fetch());case 4:case"end":return o.stop()}},null,this)}},' +
+    '{key:"retireStrikeTeam",value:function(e,t){var a;return regeneratorRuntime.async(function(r){for(;;)switch(r.prev=r.next){case 0:return a=void 0,r.prev=1,r.next=4,regeneratorRuntime.awrap((0,i.PostStrikeTeamsRetire)().fetch());case 4:case"end":return r.stop()}},null,this)}},' +
+    '{key:"sendSquadOnMission",value:function(e,t,a,r){var n,c;return regeneratorRuntime.async(function(u){for(;;)switch(u.prev=u.next){case 0:return n=void 0,u.prev=1,u.next=4,regeneratorRuntime.awrap((0,i.PostStrikeTeamsToMissionName)().setOrbitSID(r).setLiveMissionName(t).setTeamId(e.id).fetch());case 4:n=u.sent,n.ok&&(c=n.body,s.default.dispatch({actionType:"SENT_SQUAD_ON_MISSION",data:{squadId:e.id,mission:c}}));case 5:case"end":return u.stop()}},null,this)}},' +
     '{key:"loadSuccessRate",value:function(){}},' +
-    '{key:"finishSquadsMission",value:function(e,t,a){var r,n,c;return regeneratorRuntime.async(function(u){for(;;)switch(u.prev=u.next){case 0:return r=void 0,u.prev=1,n=(0,i.PostStrikeTeamsResolve)().setOrbitSID(a).setTeamId(e),u.next=5,regeneratorRuntime.awrap(n.fetch());case 5:r=u.sent,u.next=12;break;case 8:return u.prev=8,u.t0=u.catch(1),s.default.dispatch({actionType:"API_ERROR",data:{message:u.t0.gameActive?"Error_game_concurrent":"Error_request_failed"}}),u.abrupt("return");case 12:if(!r.ok){u.next=20;break}return u.next=15,regeneratorRuntime.awrap(r.json());case 15:c=u.sent,s.default.dispatch({actionType:"FINISHED_SQUADS_MISSION",data:{squadId:e,missionId:t,summary:c}}),c.traitsAcquired&&c.traitsAcquired.length&&this.loadSuccessRate(a),u.next=21;break;case 20:409===r.status?s.default.dispatch({actionType:"MISSION_COLLECT_ERROR",data:{squadId:e,missionId:t}}):s.default.dispatch({actionType:"API_ERROR",data:{response:r,message:null}});case 21:case"end":return u.stop()}},null,this,[[1,8]])}}' +
+    '{key:"finishSquadsMission",value:function(e,t,a){var r,n,c;return regeneratorRuntime.async(function(u){for(;;)switch(u.prev=u.next){case 0:return r=void 0,u.prev=1,n=(0,i.PostStrikeTeamsResolve)().setOrbitSID(a).setTeamId(e),u.next=5,regeneratorRuntime.awrap(n.fetch());case 5:r=u.sent,u.next=12;break;case 8:return u.prev=8,u.t0=u.catch(1),s.default.dispatch({actionType:"API_ERROR",data:{message:u.t0.gameActive?"Error_game_concurrent":"Error_request_failed"}}),u.abrupt("return");case 12:if(!r.ok){u.next=20;break}return u.next=15,regeneratorRuntime.awrap(r.json());case 15:c=u.sent,s.default.dispatch({actionType:"FINISHED_SQUADS_MISSION",data:{squadId:e,missionId:t,summary:c}}),c.traitsAcquired&&c.traitsAcquired.length&&this.loadSuccessRate(a),u.next=21;break;case 20:409===r.status?s.default.dispatch({actionType:"MISSION_COLLECT_ERROR",data:{squadId:e,missionId:t}}):s.default.dispatch({actionType:"API_ERROR",data:{response:r,message:null}});case 21:case"end":return u.stop()}},null,this,[[1,8]])}},' +
+    '{key:"viewedMissionResult",value:function(e){s.default.dispatch({actionType:"VIEWED_MISSION_RESULT",data:{missionId:e}})}},' +
+    '{key:"clearStrikeTeamStore",value:function(){return regeneratorRuntime.async(function(e){for(;;)switch(e.prev=e.next){case 0:s.default.dispatch({actionType:"CLEAR_STRIKE_TEAM_STORE"});case 1:case"end":return e.stop()}},null,this)}}' +
     ']),e}();r.default=new u},2182);';
 
-  const dispatches: Array<{ actionType: string; data: any }> = [];
-  let teamsResp: any;
-  let resolveResp: any;
+  const dispatches: Array<{ actionType: string; data?: any }> = [];
+  let getTeamsCalls = 0;
+  let postResolveCalls = 0;
+  let teamsFetcher: () => Promise<any> = async () => ({ ok: false, status: 401 });
+  let resolveFetcher: () => Promise<any> = async () => ({ ok: false, status: 409 });
   const captured = runModuleInVm(patchModule2182(snippet), {
     424: { dispatch: (ev: any) => dispatches.push(ev) },
     430: {
@@ -361,7 +373,10 @@ test('bundlePatcher patches Module 2182 for 401 propagation and mission error re
         setOrbitSID() {
           return this;
         },
-        fetch: async () => teamsResp,
+        fetch: () => {
+          getTeamsCalls++;
+          return teamsFetcher();
+        },
       }),
       PostStrikeTeamsResolve: () => ({
         setOrbitSID() {
@@ -370,24 +385,38 @@ test('bundlePatcher patches Module 2182 for 401 propagation and mission error re
         setTeamId() {
           return this;
         },
-        fetch: async () => resolveResp,
+        fetch: () => {
+          postResolveCalls++;
+          return resolveFetcher();
+        },
+      }),
+      PostStrikeTeamsToMissionName: () => ({
+        setOrbitSID() {
+          return this;
+        },
+        setLiveMissionName() {
+          return this;
+        },
+        setTeamId() {
+          return this;
+        },
+        fetch: async () => ({ ok: true, body: { name: 'm1' } }),
       }),
     },
   });
 
-  teamsResp = { ok: false, status: 401 };
   await captured.default.loadStrikeTeams('sid-1');
   assert.equal(dispatches.at(-1)?.actionType, 'API_ERROR');
   assert.equal(dispatches.at(-1)?.data.response.status, 401);
 
-  resolveResp = { ok: false, status: 409, json: async () => ({ reason: 'Already resolved' }) };
+  resolveFetcher = async () => ({ ok: false, status: 409, json: async () => ({ reason: 'Already resolved' }) });
   await captured.default.finishSquadsMission('sq1', 'm1', 'sid-1');
   await new Promise((resolve) => setTimeout(resolve, 0));
   assert.equal(dispatches.at(-1)?.actionType, 'MISSION_COLLECT_ERROR');
   assert.equal(dispatches.at(-1)?.data.message, 'Already resolved');
   assert.equal(dispatches.at(-1)?.data.plainText, true);
 
-  resolveResp = { ok: false, status: 500, json: async () => ({ reason: 'Backend timeout' }) };
+  resolveFetcher = async () => ({ ok: false, status: 500, json: async () => ({ reason: 'Backend timeout' }) });
   await captured.default.finishSquadsMission('sq1', 'm1', 'sid-1');
   await new Promise((resolve) => setTimeout(resolve, 0));
   assert.equal(dispatches.at(-1)?.actionType, 'API_ERROR');
@@ -395,21 +424,164 @@ test('bundlePatcher patches Module 2182 for 401 propagation and mission error re
   assert.equal(dispatches.at(-1)?.data.message, 'Backend timeout');
   assert.equal(dispatches.at(-1)?.data.plainText, true);
 
-  resolveResp = { ok: false, status: 401, json: async () => ({ reason: 'Session not found.' }) };
+  resolveFetcher = async () => ({ ok: false, status: 401, json: async () => ({ reason: 'Session not found.' }) });
   await captured.default.finishSquadsMission('sq1', 'm1', 'sid-1');
   assert.equal(dispatches.at(-1)?.actionType, 'API_ERROR');
   assert.equal(dispatches.at(-1)?.data.response.status, 401);
+
+  // Race test 1: 3 concurrent loadStrikeTeams calls coalesce into 1 HTTP GET
+  dispatches.length = 0;
+  getTeamsCalls = 0;
+  let releaseStaleGet!: (val: any) => void;
+  teamsFetcher = () =>
+    new Promise((res) => {
+      releaseStaleGet = res;
+    });
+  const p1 = captured.default.loadStrikeTeams('sid-race');
+  const p2 = captured.default.loadStrikeTeams('sid-race');
+  const p3 = captured.default.loadStrikeTeams('sid-race');
+  assert.equal(getTeamsCalls, 1);
+
+  // Race test 2: While that pre-resolve GET /striketeams is still in flight, two concurrent
+  // finishSquadsMission('sq1', 'm1') calls fire; only 1 POST /resolve hits the network!
+  postResolveCalls = 0;
+  resolveFetcher = async () => ({
+    ok: true,
+    status: 200,
+    json: async () => ({ team: { id: 'sq1', name: 'Alpha' }, missionSuccessful: true, traitsAcquired: [] }),
+  });
+  await Promise.all([
+    captured.default.finishSquadsMission('sq1', 'm1', 'sid-race'),
+    captured.default.finishSquadsMission('sq1', 'm1', 'sid-race'),
+  ]);
+  // Even a back-to-back call right after 200 OK is suppressed for (sq1, m1)
+  await captured.default.finishSquadsMission('sq1', 'm1', 'sid-race');
+  assert.equal(postResolveCalls, 1);
+  assert.equal(dispatches.filter((d) => d.actionType === 'FINISHED_SQUADS_MISSION').length, 1);
+
+  // Now the slow pre-resolve GET #1 resolves with stale mission still attached, while fresh GET #2
+  // simulates a lagging read replica still returning m1 on sq1:
+  teamsFetcher = async () => ({
+    ok: true,
+    status: 200,
+    json: async () => ({
+      teams: { list: [{ id: 'sq1', name: 'Alpha', mission: { name: 'm1' } }], cap: 6 },
+      inventoryItemLimit: 200,
+      inventoryItemCount: 5,
+      nextPurchaseCosts: { MissionCurrency: 40 },
+    }),
+  });
+  releaseStaleGet({
+    ok: true,
+    status: 200,
+    json: async () => ({
+      teams: { list: [{ id: 'sq1', name: 'Alpha', mission: { name: 'm1' } }], cap: 6 },
+      inventoryItemLimit: 200,
+      inventoryItemCount: 5,
+      nextPurchaseCosts: { MissionCurrency: 40 },
+    }),
+  });
+  await Promise.all([p1, p2, p3]);
+  await new Promise((resolve) => setTimeout(resolve, 15));
+
+  // Stale GET #1 was dropped (triggered fresh GET #2), and GET #2 stripped the just-resolved mission!
+  assert.equal(getTeamsCalls, 2);
+  const loadEvents = dispatches.filter((d) => d.actionType === 'LOAD_STRIKE_TEAMS');
+  assert.equal(loadEvents.length, 1);
+  assert.equal(loadEvents[0].data[0].mission, undefined);
+
+  // Sending sq1 on m1 again clears the resolved marker so re-running a failed mission works
+  await captured.default.sendSquadOnMission({ id: 'sq1', name: 'Alpha' }, 'm1', 'Outlaw', 'sid-race');
+  await captured.default.loadStrikeTeams('sid-race');
+  const latestLoad = dispatches.filter((d) => d.actionType === 'LOAD_STRIKE_TEAMS').at(-1)!;
+  assert.equal(latestLoad.data[0].mission.name, 'm1');
 });
 
-test('bundlePatcher patches Module 2469 to fix state.result typo, guard double-resolve, and finalize on Android Back unmount', async () => {
+test('bundlePatcher patches Module 527, 2225, 2467, and 2469 for per-squad modal keys, result isolation, and Android Back cleanup', async () => {
+  // Module 527: per-squad+mission route key on MissionCompleteModal
+  const mod527Snippet =
+    '__d(function(e,a,t,n){Object.defineProperty(n,"__esModule",{value:!0}),n.ACTIONS=void 0;' +
+    'var i=a(366),l=babelHelpers.interopRequireDefault(i),u=a(424),p=babelHelpers.interopRequireDefault(u),' +
+    'r=n.ACTIONS={PUSH:"nav_push"},c=function(){function e(){}return babelHelpers.createClass(e,[' +
+    '{key:"push",value:function(e,a){var t=arguments.length>2&&void 0!==arguments[2]?arguments[2]:{},n={key:(0,l.default)(a.screenName),view:a,props:t};p.default.dispatch({actionType:r.PUSH,target:e,route:n})}}' +
+    ']),e}();n.default=new c},527);';
+  const navDispatches: any[] = [];
+  const mod527 = runModuleInVm(patchModule527(mod527Snippet), {
+    366: (s: string) => `hash(${s})`,
+    424: { dispatch: (ev: any) => navDispatches.push(ev) },
+  });
+  const modalView = { screenName: 'MissionCompleteModal' };
+  mod527.default.push('PARENT', modalView, { mission: { name: 'm1', team: { id: 't1' } } });
+  mod527.default.push('PARENT', modalView, { mission: { name: 'm1', team: { id: 't1' } } });
+  mod527.default.push('PARENT', modalView, { mission: { name: 'm2', team: { id: 't2' } } });
+  assert.equal(navDispatches[0].route.key, navDispatches[1].route.key);
+  assert.notEqual(navDispatches[0].route.key, navDispatches[2].route.key);
+
+  // Module 2225: squad-scoped getMissionResults and VIEWED_MISSION_RESULT
+  let storeDispatchCb!: (ev: any) => void;
+  const mod2225Snippet =
+    '__d(function(e,t,n,a){function u(e){var t=y.findIndex(function(t){return t.id===e.team.id}),n=y.find(function(t){return t.id===e.team.id});e.team.liveMission=n.liveMission,y[t]=e.team}' +
+    'function m(e,t){var n=I.default.clone(t);n.id=e,x.push(n)}' +
+    'function E(e){var t=x.find(function(t){return t.id===e});if(t){delete y.find(function(e){return e.id===t.team.id}).mission,x.splice(x.indexOf(t),1)}}' +
+    'Object.defineProperty(a,"__esModule",{value:!0});' +
+    'var I={default:{clone:(o:any)=>({...o}),cloneDeep:(o:any)=>o?JSON.parse(JSON.stringify(o)):o}},' +
+    'R={default:t(424)},y=[{id:"t1",mission:{name:"m1"}},{id:"t2",mission:{name:"m1"}}],x=[],' +
+    'H=function(){function t(){}return babelHelpers.createClass(t,[' +
+    '{key:"emitChange",value:function(){}},' +
+    '{key:"getMissionResults",value:function(e){return I.default.cloneDeep(x.find(function(t){return t.id===e}))}}' +
+    ']),t}(),P=new H;' +
+    'R.default.register(function(e){switch(e.actionType){' +
+    'case"VIEWED_MISSION_RESULT":E(e.data.missionId),P.emitChange();break;' +
+    'case"FINISHED_SQUADS_MISSION":m(e.data.missionId,e.data.summary),u(e.data.summary),P.emitChange();break' +
+    '}}),a.default=P},2225);';
+  const mod2225 = runModuleInVm(
+    patchModule2225(mod2225Snippet.replace(/\(o:any\)=>/g, 'function(o){return ').replace(/\(\{\.\.\.o\}\)/, 'Object.assign({},o)}').replace(/o\?JSON\.parse\(JSON\.stringify\(o\)\):o/, 'o?JSON.parse(JSON.stringify(o)):o}')),
+    {
+      424: {
+        register: (cb: any) => {
+          storeDispatchCb = cb;
+        },
+      },
+    },
+  );
+  storeDispatchCb({
+    actionType: 'FINISHED_SQUADS_MISSION',
+    data: { missionId: 'm1', summary: { team: { id: 't1' }, missionSuccessful: false } },
+  });
+  assert.equal(mod2225.default.getMissionResults('m1', 't2'), undefined);
+  assert.equal(mod2225.default.getMissionResults('m1', 't1').team.id, 't1');
+  storeDispatchCb({ actionType: 'VIEWED_MISSION_RESULT', data: { missionId: 'm1', squadId: 't1' } });
+  assert.equal(mod2225.default.getMissionResults('m1', 't1'), undefined);
+
+  // Module 2467: isolate two teams active on the same mission and key cards by mission:teamId
+  const mod2467Snippet =
+    '__d(function(e,t,i,s){var a={default:{createElement:function(_c,props){return props}}},U={default:"Item"},v={default:{push(){}}},p={TARGETS:{}},x={},k={},D={};' +
+    's.run=function(e,t){e.forEach(function(e){var i=t.find(function(t){return t.name===e.mission.name});i?(i.isActive=!0,i.team=e):(e.mission.liveMission.isActive=!0,e.mission.liveMission.team=e,t.push(e.mission.liveMission))});' +
+    'var s=t;return s.map(function(e,t){return a.default.createElement(U.default,{mission:e,index:t,key:e.name,onPress:function(){v.default.push(p.TARGETS.STRIKETEAMS,x.default,{missionId:e.name})},onPressSend:function(){v.default.push(p.TARGETS.PARENT,k.default,{missionId:e.name})},onPressComplete:function(){v.default.push(p.TARGETS.PARENT,D.default,{mission:e,shouldResolve:!0})}})})}},2467);';
+  const mod2467 = runModuleInVm(patchModule2467(mod2467Snippet));
+  const renderedCards = mod2467.run(
+    [
+      { id: 't1', mission: { name: 'm1', liveMission: { name: 'm1' } } },
+      { id: 't2', mission: { name: 'm1', liveMission: { name: 'm1' } } },
+    ],
+    [{ name: 'm1' }],
+  );
+  assert.equal(renderedCards.length, 2);
+  assert.deepEqual(
+    renderedCards.map((c: any) => c.key),
+    ['m1:t1', 'm1:t2'],
+  );
+
+  // Module 2469: state.result typo fix, squad-scoped result lookup, double-resolve guard, Android Back finalize
   const snippet =
     '__d(function(e,t,a,i){Object.defineProperty(i,"__esModule",{value:!0});' +
-    'var s=t(413),S={hideNoAnimation:"hide"},m=babelHelpers.interopRequireDefault(t(522)),_=babelHelpers.interopRequireDefault(t(428)),C=babelHelpers.interopRequireDefault(t(525)),A=babelHelpers.interopRequireDefault(t(2225)),G=babelHelpers.interopRequireDefault(t(2182));' +
+    'var s=t(413),S={hideNoAnimation:"hide",fadeInOut:"fade"},r={Animated:{Value:function(){}}},m=babelHelpers.interopRequireDefault(t(522)),_=babelHelpers.interopRequireDefault(t(428)),C=babelHelpers.interopRequireDefault(t(525)),A=babelHelpers.interopRequireDefault(t(2225)),G=babelHelpers.interopRequireDefault(t(2182));' +
     'var W=function(){var e=this;this.componentDidMount=function(){C.default.addChangeListener(e.onMissionResolveError),A.default.addChangeListener(e.onMissionResolved,"finished_st_mission"),e.props.shouldResolve&&!e.state.results&&e.resolveMission()},this.componentWillUnmount=function(){C.default.removeChangeListener(e.onMissionResolveError),A.default.removeChangeListener(e.onMissionResolved,"finished_st_mission")},this.resolveMission=function(){e.setState({resolving:!0},function(){var t=e.props.mission,a=m.default.getOrbitToken().sessionId;_.default.checkGameConcurrency(a,(0,s.convertToOrbitPlatform)(m.default.getActivePersonaPlatform())),G.default.finishSquadsMission(t.team.id,t.name,a)})},this.onMissionResolveError=function(){e.animation=S.hideNoAnimation},this.onMissionResolved=function(){var t=e.props.mission,a=A.default.getMissionResults(t.name);a&&e.setState({result:a,resolved:!0,resolving:!1})},this.onResolveFail=function(){e.setState({resolving:!1})},this.acceptResults=function(){var t=e.state.result;if(t){var a=m.default.getOrbitToken().sessionId;_.default.checkGameConcurrency(a,(0,s.convertToOrbitPlatform)(m.default.getActivePersonaPlatform())),G.default.viewedMissionResult(t.id),e.addCurrencies(),e.addRewards()}e.closeModal()}};' +
-    'i.default=function(props,state){var inst={props:props,state:state,addCurrencies(){},addRewards(){},closeModal(){},setState:function(u,cb){Object.assign(inst.state,u);cb&&cb()}};W.call(inst);return inst}},2469);';
+    'i.default=function(e,overrideState){var a={props:e,addCurrencies(){},addRewards(){},closeModal(){},setState:function(u,cb){Object.assign(a.state,u);cb&&cb()}};W.call(a);var i=e.result||A.default.getMissionResults(e.mission.name),l=!!i,n=!l&&e.shouldResolve;a.animation=S.fadeInOut,a.state=overrideState||{result:i,resolved:l,resolving:n,resultAnimation:new r.Animated.Value(1)};return a}},2469);';
 
   const events: string[] = [];
-  const viewedIds: string[] = [];
+  const viewedCalls: Array<{ id: string; squadId?: string }> = [];
+  let storeResult: any = null;
   const captured = runModuleInVm(patchModule2469(snippet), {
     413: { convertToOrbitPlatform: (p: string) => p },
     522: { getOrbitToken: () => ({ sessionId: 'sid-1' }), getActivePersonaPlatform: () => 'origin' },
@@ -421,28 +593,32 @@ test('bundlePatcher patches Module 2469 to fix state.result typo, guard double-r
       },
     },
     525: { addChangeListener() {}, removeChangeListener() {} },
-    2225: { addChangeListener() {}, removeChangeListener() {}, getMissionResults: () => ({ id: 'm1' }) },
+    2225: {
+      addChangeListener() {},
+      removeChangeListener() {},
+      getMissionResults: (_m: string, sq?: string) =>
+        storeResult && (!sq || storeResult.team?.id === sq) ? storeResult : undefined,
+    },
     2182: {
       finishSquadsMission: () => {
         events.push('finishSquadsMission');
       },
-      viewedMissionResult: (id: string) => {
-        viewedIds.push(id);
+      viewedMissionResult: (id: string, squadId?: string) => {
+        viewedCalls.push({ id, squadId });
       },
     },
   });
 
-  const modal = captured.default({ shouldResolve: true, mission: { team: { id: 't1' }, name: 'm1' } }, {});
+  const modal = captured.default({ shouldResolve: true, mission: { team: { id: 't1' }, name: 'm1' } });
   modal.componentDidMount();
-  // Concurrent duplicate resolveMission() call is ignored while in-flight
   modal.resolveMission();
   await new Promise((resolve) => setTimeout(resolve, 25));
   assert.deepEqual(events, ['checkGameConcurrency:start', 'checkGameConcurrency:done', 'finishSquadsMission']);
 
-  // Simulate mission resolved then dismissed via Android Back (componentWillUnmount without acceptResults)
+  storeResult = { id: 'm1', team: { id: 't1' } };
   modal.onMissionResolved();
   modal.componentWillUnmount();
-  assert.deepEqual(viewedIds, ['m1']);
+  assert.deepEqual(viewedCalls, [{ id: 'm1', squadId: 't1' }]);
 
   const alreadyResolved = captured.default(
     { shouldResolve: true, mission: { team: { id: 't1' }, name: 'm1' } },
@@ -451,13 +627,13 @@ test('bundlePatcher patches Module 2469 to fix state.result typo, guard double-r
   alreadyResolved.componentDidMount();
   await new Promise((resolve) => setTimeout(resolve, 15));
   assert.equal(events.filter((e) => e === 'finishSquadsMission').length, 1);
-  assert.equal(events.length, 5); // +2 concurrency events from _finalizeResult, 0 extra finishSquadsMission calls
+  assert.equal(events.length, 5);
 });
 
-test('bundlePatcher patches Module 2466 to refresh strike teams on AppState resume', () => {
+test('bundlePatcher patches Module 2466 to refresh strike teams on AppState resume only when active tab is STRIKETEAMS', () => {
   const snippet =
     '__d(function(e,t,a,l){Object.defineProperty(l,"__esModule",{value:!0});' +
-    'var n=t(12),r=t(39),f=babelHelpers.interopRequireDefault(t(522)),_=babelHelpers.interopRequireDefault(t(2327)),v=babelHelpers.interopRequireDefault(t(2225)),k=babelHelpers.interopRequireDefault(t(2336)),O=babelHelpers.interopRequireDefault(t(2340)),T=babelHelpers.interopRequireDefault(t(2137));' +
+    'var n=t(12),r=t(39),f=babelHelpers.interopRequireDefault(t(522)),_=babelHelpers.interopRequireDefault(t(2327)),v=babelHelpers.interopRequireDefault(t(2225)),k=babelHelpers.interopRequireDefault(t(2336)),O=babelHelpers.interopRequireDefault(t(2340)),C=t(2137),T=babelHelpers.interopRequireDefault(C);' +
     'var V=function(e){function t(e){babelHelpers.classCallCheck(this,t);var a=babelHelpers.possibleConstructorReturn(this,(t.__proto__||Object.getPrototypeOf(t)).call(this,e));' +
     'a.initializeData=function(){initCalls++};a.initialize=function(){};a.onTabSelect=function(){};' +
     'return a.onChange=a.initialize,a.state={openModal:!1,loading:!0,inBackground:!1},a}' +
@@ -467,9 +643,18 @@ test('bundlePatcher patches Module 2466 to refresh strike teams on AppState resu
   const listeners: Array<(state: string) => void> = [];
   let removed = false;
   let initCalls = 0;
+  let activeRoute = 'HOME';
   const wrappedSnippet = snippet.replace('initCalls++', 'f.default.__count()');
 
   const listenerHolder = { addChangeListener() {}, removeChangeListener() {} };
+  const navStoreMock = {
+    TARGETS: { STRIKETEAMS: 'STRIKETEAMS', HOME: 'HOME' },
+    default: {
+      ...listenerHolder,
+      getActiveRouteKey: () => activeRoute,
+    },
+    __esModule: true,
+  };
   const captured = runModuleInVm(patchModule2466(wrappedSnippet), {
     12: { Component: function Component() {} },
     39: {
@@ -492,13 +677,18 @@ test('bundlePatcher patches Module 2466 to refresh strike teams on AppState resu
     2225: listenerHolder,
     2336: listenerHolder,
     2340: listenerHolder,
-    2137: listenerHolder,
+    2137: navStoreMock,
   });
 
   const screen = new captured.default({});
   screen.componentDidMount();
   assert.equal(initCalls, 1);
   assert.equal(listeners.length, 1);
+  // Closing notification permission prompt while on HOME must NOT trigger background refresh
+  listeners[0]('active');
+  assert.equal(initCalls, 1);
+  // Resuming while actually viewing STRIKETEAMS refreshes data
+  activeRoute = 'STRIKETEAMS';
   listeners[0]('active');
   assert.equal(initCalls, 2);
   screen.componentWillUnmount();
@@ -951,7 +1141,10 @@ if (fs.existsSync(ORIG_APK_PATH)) {
     const bundleEntry = parsed.find((e) => e.name === 'assets/index.android.bundle')!;
     assert.ok(bundleEntry, 'Patched APK must include assets/index.android.bundle');
     const patchedBundleLines = new TextDecoder('utf-8').decode(inflateEntry(bundleEntry)).split('\n');
-    for (const moduleId of [0, 45, 72, 74, 420, 529, 536, 2135, 2147, 2159, 2160, 2182, 2184, 2226, 2302, 2349, 2415, 2466, 2469]) {
+    for (const moduleId of [
+      0, 45, 72, 74, 420, 527, 529, 536, 2135, 2147, 2159, 2160, 2182, 2184, 2225, 2226, 2302,
+      2349, 2415, 2466, 2467, 2469,
+    ]) {
       const modLine = patchedBundleLines.find((l) => l.endsWith(`,${moduleId});`));
       assert.ok(modLine, `Patched bundle must contain Module ${moduleId}`);
       new vm.Script(modLine);
