@@ -16,22 +16,18 @@ export function HeaderBar() {
             </svg>
           </div>
           <div className="min-w-0">
-            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-              <h1 className="font-display text-sm sm:text-base font-semibold tracking-tight text-[var(--text-primary)]">
-                Mass Effect: Andromeda APEX HQ Patcher
-              </h1>
+            <h1 className="font-display text-sm sm:text-base font-semibold leading-snug tracking-tight text-[var(--text-primary)]">
+              Mass Effect: Andromeda{' '}
+              <span className="whitespace-nowrap">APEX HQ Patcher</span>{' '}
               <a
                 href="https://arwam.com"
                 target="_blank"
                 rel="noreferrer"
-                className="text-xs font-medium text-[var(--text-muted)] transition hover:text-sky-400"
+                className="whitespace-nowrap font-sans text-xs font-medium tracking-normal text-[var(--text-muted)] transition hover:text-sky-400"
               >
                 by ARWAM
               </a>
-            </div>
-            <p className="truncate text-xs text-[var(--text-muted)]">
-              64-bit Android &amp; EA login fix for BioWare&apos;s companion app
-            </p>
+            </h1>
           </div>
         </div>
 
