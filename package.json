@@ -11,7 +11,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 0.0.0.0 --port=3005",
     "lint": "tsc --noEmit",
-    "test": "tsx --test tools/testCopyrightCleanliness.ts tools/testSeo.ts tools/testPatcherEngine.ts tools/testViteTunnelPlugin.ts tools/testBrowserE2E.ts",
+    "test": "tsx --test tools/testCopyrightCleanliness.ts tools/testSeo.ts tools/testAnalyticsService.ts tools/testPatcherEngine.ts tools/testViteTunnelPlugin.ts tools/testBrowserE2E.ts",
     "test:e2e": "tsx --test tools/testBrowserE2E.ts",
     "indexnow": "node tools/pingIndexNow.ts",
     "build:pack": "tsx tools/buildPatchPack.ts",
