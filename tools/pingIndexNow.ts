@@ -6,12 +6,16 @@
  * Usage: npm run indexnow
  */
 
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
 export const INDEXNOW_KEY = 'c4a918e26b0d4f739a51e8d03c627b94';
 export const HOST = 'apex.arwam.com';
 
 export const URLS = [
   `https://${HOST}/`,
   `https://${HOST}/llms.txt`,
+  `https://${HOST}/llms-full.txt`,
 ];
 
 async function pingIndexNow() {
@@ -44,6 +48,6 @@ async function pingIndexNow() {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]?.replace(/\\/g, '/')}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   void pingIndexNow();
 }

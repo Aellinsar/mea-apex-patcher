@@ -6,21 +6,39 @@
     <title>Mass Effect: Andromeda APEX HQ Patcher | ARWAM</title>
     <meta
       name="description"
-      content="Free open-source browser patcher by ARWAM that gets Mass Effect: Andromeda APEX HQ v1.18.1 working again on 64-bit Android 14-17 phones and tablets, with working EA login, Strike Team notifications, and tablet full-screen rotation."
+      content="Free in-browser patcher for Mass Effect: Andromeda APEX HQ v1.18.1 on 64-bit Android 14-17, restoring EA 2FA login and Strike Team notifications."
     />
     <meta
       name="keywords"
-      content="Mass Effect Andromeda APEX HQ, APEX HQ Android 14, APEX HQ Android 15, APEX HQ Android 16, APEX HQ not compatible with your phone, APEX HQ technical difficulties login fix, Strike Teams companion app, arm64-v8a APK patcher, ARWAM"
+      content="Mass Effect Andromeda APEX HQ, APEX HQ Android 14, APEX HQ Android 15, APEX HQ Android 16, APEX HQ not compatible with your phone, APEX HQ built for an older version of Android, APEX HQ technical difficulties login fix, Strike Teams companion app, arm64-v8a APK patcher, ARWAM"
     />
+    <meta name="application-name" content="APEX HQ Patcher" />
+    <meta name="apple-mobile-web-app-title" content="APEX HQ Patcher" />
     <meta name="author" content="ARWAM" />
     <meta name="robots" content="index, follow" />
+    <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#05070a" />
     <link rel="canonical" href="https://apex.arwam.com/" />
+    <link rel="manifest" href="./manifest.json" />
+
+    <!-- Alternate Discovery Endpoints -->
+    <link
+      rel="alternate"
+      type="application/json+oembed"
+      href="https://apex.arwam.com/oembed.json"
+      title="Mass Effect: Andromeda APEX HQ Patcher | ARWAM"
+    />
     <link
       rel="alternate"
       type="text/markdown"
       href="https://apex.arwam.com/llms.txt"
-      title="Mass Effect: Andromeda APEX HQ Patcher - LLM Reference"
+      title="Mass Effect: Andromeda APEX HQ Patcher - AI Search Summary"
+    />
+    <link
+      rel="alternate"
+      type="text/markdown"
+      href="https://apex.arwam.com/llms-full.txt"
+      title="Mass Effect: Andromeda APEX HQ Patcher - Full Technical Reference"
     />
 
     <!-- Open Graph -->
@@ -30,7 +48,7 @@
     <meta property="og:title" content="Mass Effect: Andromeda APEX HQ Patcher | ARWAM" />
     <meta
       property="og:description"
-      content="Run Mass Effect: Andromeda APEX HQ v1.18.1 on modern 64-bit Android phones and tablets: native arm64-v8a install support, working EA login, Strike Team notifications, and full-screen tablet rotation."
+      content="Run Mass Effect: Andromeda APEX HQ v1.18.1 on modern 64-bit Android phones and tablets: native arm64-v8a install support, working EA 2FA login, Strike Team notifications, and full-screen tablet rotation."
     />
     <meta property="og:image" content="https://apex.arwam.com/og-preview.png" />
     <meta property="og:image:type" content="image/png" />
@@ -59,6 +77,7 @@
     <!-- Icons & Fonts -->
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="icon" href="./favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="48x48" href="./favicon-48x48.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
@@ -70,21 +89,76 @@
         "@context": "https://schema.org",
         "@graph": [
           {
+            "@type": "Organization",
+            "@id": "https://arwam.com/#organization",
+            "name": "ARWAM",
+            "url": "https://arwam.com/",
+            "logo": "https://apex.arwam.com/favicon-512x512.png",
+            "sameAs": [
+              "https://arwam.com/",
+              "https://github.com/Aellinsar/mea-apex-patcher"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://apex.arwam.com/#website",
+            "url": "https://apex.arwam.com/",
+            "name": "Mass Effect: Andromeda APEX HQ Patcher",
+            "alternateName": "APEX HQ Patcher",
+            "inLanguage": "en",
+            "publisher": {
+              "@id": "https://arwam.com/#organization"
+            }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": "https://apex.arwam.com/#breadcrumbs",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "ARWAM",
+                "item": "https://arwam.com/"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Mass Effect: Andromeda APEX HQ Patcher",
+                "item": "https://apex.arwam.com/"
+              }
+            ]
+          },
+          {
             "@type": "WebApplication",
             "@id": "https://apex.arwam.com/#webapp",
             "name": "Mass Effect: Andromeda APEX HQ Patcher",
             "url": "https://apex.arwam.com/",
+            "isPartOf": {
+              "@id": "https://apex.arwam.com/#website"
+            },
             "applicationCategory": "GameApplication",
             "operatingSystem": "Web Browser (patches Android 7.0 - 17 APKs)",
+            "softwareVersion": "1.0.0",
             "isAccessibleForFree": true,
             "license": "https://opensource.org/licenses/MIT",
             "codeRepository": "https://github.com/Aellinsar/mea-apex-patcher",
             "image": "https://apex.arwam.com/og-preview.png",
-            "description": "Client-side open-source browser APK patcher that revives Mass Effect: Andromeda APEX HQ v1.18.1 on 64-bit Android 14-17 phones and tablets with working EA login, local Strike Team notifications, and tablet rotation.",
+            "screenshot": [
+              "https://apex.arwam.com/og-preview.png",
+              "https://apex.arwam.com/mobile-preview.png"
+            ],
+            "featureList": [
+              "64-bit arm64-v8a native runtime injection for Android 14-17 phones and tablets",
+              "EA Account and 2FA sign-in fix via in-app EA Help SSO bootstrap",
+              "Local Doze-safe Strike Team mission completion notifications",
+              "Play Protect targetSdkVersion 34 manifest upgrade",
+              "Strike Team 409 mission debrief race and Orbit clock-skew fixes",
+              "Full-screen tablet portrait and landscape rotation without session loss",
+              "100% local in-browser APK v1 + v2 signing with exportable JSON key backup"
+            ],
+            "description": "Client-side open-source browser APK patcher that revives Mass Effect: Andromeda APEX HQ v1.18.1 on 64-bit Android 14-17 phones and tablets with working EA 2FA login, local Strike Team notifications, targetSdkVersion 34 compatibility, and tablet rotation.",
             "author": {
-              "@type": "Organization",
-              "name": "ARWAM",
-              "url": "https://arwam.com/"
+              "@id": "https://arwam.com/#organization"
             },
             "offers": {
               "@type": "Offer",
@@ -106,10 +180,18 @@
               },
               {
                 "@type": "Question",
-                "name": "How does the patcher fix the 'We're experiencing technical difficulties' EA login error?",
+                "name": "How does the patcher clear Google Play Protect's 'This app was built for an older version of Android' block?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Direct login requests from the 2017 companion client ID fail on fresh Android WebViews. The patcher establishes an EA Help SSO session inside the in-app WebView first, then completes the original companion OAuth flow."
+                  "text": "The stock APK targets Android 9 (targetSdkVersion 28). The patcher upgrades AndroidManifest.xml to targetSdkVersion 34 with explicit component export flags, URL intent queries, and Android 12-17 PendingIntent compatibility."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How does the patcher fix the 'We're experiencing technical difficulties' EA login error and 2FA redirects?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Direct login requests from the 2017 companion client ID fail on fresh Android WebViews. The patcher establishes an EA Help SSO session inside the in-app WebView first, completes the original companion OAuth flow, and ignores benign Chromium ERR_ABORTED redirect cancellations during 2FA."
                 }
               },
               {
@@ -122,10 +204,10 @@
               },
               {
                 "@type": "Question",
-                "name": "Does my APK get uploaded to a server?",
+                "name": "Does my APK or signing key get uploaded to a server?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "No. All APK validation, patching, alignment, and APK v1 + v2 signing run 100% locally inside your browser using a Web Worker and WebCrypto."
+                  "text": "No. All APK validation, patching, alignment, and APK v1 + v2 signing run 100% locally inside your browser using a Web Worker and WebCrypto. You can also export a JSON backup of your signing key so future updates install in place without signing into EA again."
                 }
               }
             ]
@@ -137,16 +219,16 @@
   <body class="bg-[var(--bg-app)] text-[var(--text-primary)] antialiased selection:bg-[var(--accent-primary)]/30 selection:text-[var(--text-primary)]">
     <div id="root"></div>
     <noscript>
-      <main style="max-width: 760px; margin: 40px auto; padding: 24px; font-family: system-ui, sans-serif; color: #edf2f7; line-height: 1.6;">
+      <main id="ssr-fallback" style="max-width: 760px; margin: 40px auto; padding: 24px; font-family: system-ui, sans-serif; color: #edf2f7; line-height: 1.6;">
         <h1>Mass Effect: Andromeda APEX HQ Patcher (by ARWAM)</h1>
         <p>
           Run the official Mass Effect: Andromeda APEX HQ companion app (<code>com.ea.gp.masseffectandromedacompanion</code>, v1.18.1) on modern 64-bit Android 14-17 phones and tablets.
         </p>
         <ul>
-          <li><strong>Installs on Modern 64-Bit Phones &amp; Tablets:</strong> Replaces 2017 32-bit binaries with 14 open-source <code>arm64-v8a</code> libraries.</li>
-          <li><strong>Fixes Broken EA Login:</strong> Resolves the &quot;We&apos;re experiencing technical difficulties&quot; sign-in error via in-app EA SSO bootstrap.</li>
-          <li><strong>Restores Strike Team Alerts:</strong> Schedules local Android notifications when Strike Team missions finish.</li>
-          <li><strong>Full-Screen Tablet Mode &amp; Live Rotation:</strong> Unlocks portrait and landscape on tablets without logging out on rotate.</li>
+          <li><strong>Installs on Modern 64-Bit Phones &amp; Tablets:</strong> Replaces 2017 32-bit binaries with 14 open-source <code>arm64-v8a</code> libraries and upgrades <code>targetSdkVersion</code> to 34.</li>
+          <li><strong>Fixes Broken EA &amp; 2FA Login:</strong> Resolves the &quot;We&apos;re experiencing technical difficulties&quot; sign-in error via in-app EA SSO bootstrap.</li>
+          <li><strong>Restores Strike Team Alerts &amp; Debriefing:</strong> Schedules local Android notifications when missions finish and eliminates <code>409: Team not on mission</code> debrief races.</li>
+          <li><strong>Full-Screen Tablet Mode &amp; Key Backup:</strong> Unlocks portrait and landscape on tablets without logging out on rotate, with exportable local APK v1 + v2 signing keys.</li>
         </ul>
         <p>
           Enable JavaScript in your browser to patch and sign your original v1.18.1 APK locally. Source code:

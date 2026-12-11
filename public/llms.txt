@@ -5,21 +5,25 @@
 ## Problems Solved for Players
 
 - **Fixes "App not installed as app isn't compatible with your phone" (`INSTALL_FAILED_NO_MATCHING_ABIS`)**: The 2017 Play Store release only shipped 32-bit (`armeabi-v7a` and `x86`) native libraries, which modern 64-bit-only phones (Pixel 7, Pixel 8, Pixel 9, Galaxy S24, Galaxy S25, Android 14-17 tablets) block from installing. This patcher injects 14 clean, open-source `arm64-v8a` runtime libraries so the app installs natively.
-- **Fixes EA Account Login ("We're experiencing technical difficulties")**: Direct EA OAuth requests from the 2017 companion client ID now fail on fresh WebViews. The patcher establishes an EA Help SSO session inside the in-app WebView first, then completes the original companion OAuth flow with stock headers intact.
+- **Fixes EA Account & 2FA Login ("We're experiencing technical difficulties")**: Direct EA OAuth requests from the 2017 companion client ID now fail on fresh WebViews, and modern `signin.ea.com` 2FA transitions trigger Chromium WebView `net::ERR_ABORTED` events that killed the stock login screen. The patcher establishes an EA Help SSO session inside the in-app WebView first, completes the original companion OAuth flow, and ignores benign `ERR_ABORTED` redirect cancellations.
 - **Restores Strike Team Mission Complete Notifications**: Google shut down the legacy 2017 GCM push backend, and the stock onboarding modal failed to save notification consent (`accepted: true`). The patcher replaces dead push notifications with local Doze-safe Android alarms (`POST_NOTIFICATIONS` + exact/inexact `AlarmManager` fallback) that fire when Strike Team missions finish and open Strike Teams when tapped.
+- **Clears Play Protect "Built for an Older Version of Android" Block (`targetSdkVersion=34`)**: Upgrades `AndroidManifest.xml` from `targetSdkVersion=28` to `34` with explicit `android:exported` flags, `<queries>` URL intent visibility, disabled retired Google Analytics/Instabug receivers, and safe GCM fallback token registration.
+- **Fixes Strike Team `409: Team not on mission` Debrief Races & Clock Skew**: Coalesces concurrent `GET /striketeams` loads, fences stale pre-mutation responses so they cannot resurrect resolved missions, deduplicates `POST /striketeams/{teamId}/resolve`, isolates back-to-back modal route keys, and fixes inverted Orbit server clock-skew math on mission countdowns.
 - **Full-Screen Tablet Mode & Live Rotation**: Unlocks portrait and landscape on Android tablets (`>= 600dp`), scales layouts dynamically on rotation without logging out, and keeps phones locked to portrait.
-- **Reliability, Target SDK 34 & Session Fixes**: Automatically refreshes expired HTTP 401 Orbit sessions, fixes negative countdown timers caused by device/server clock skew, awaits active-game checks before resolving Strike Team missions, and upgrades `AndroidManifest.xml` to `targetSdkVersion=34` (clearing Play Protect's legacy Android warning while adding explicit `exported` flags, `<queries>` URL visibility, and cleartext/broadcast compatibility for Android 9-17).
+- **Local APK v1 + v2 Signing Key Backup (`Save key` / `Load key`)**: Generates an RSA-2048 signing certificate locally in IndexedDB and lets users export/import a verified `.json` key backup so future patched builds install in place over existing app data without signing into EA again.
 
 ## How Players Use It
 
-1. Obtain an unmodified Mass Effect: Andromeda APEX HQ `v1.18.1` APK (`com.ea.gp.masseffectandromedacompanion`, versionCode `11801`, official Play Store SHA-256 `25dcc3748bef1eaea67832b295b5c2748e2f5e3ccbd7cd931e3d29f01147ec51`). Split `.apks` or `.xapk` bundles are not needed or supported; use the standalone `.apk`.
+1. Obtain an unmodified Mass Effect: Andromeda APEX HQ `v1.18.1` APK (`com.ea.gp.masseffectandromedacompanion`, versionCode `11801`, official Play Store SHA-256 `25dcc3748bef1eaea67832b295b5c2748e2f5e3ccbd7cd931e3d29f01147ec51`). Use the standalone `.apk` (`96,149,629` bytes), not an `.apks` or `.xapk` wrapper.
 2. Open [https://apex.arwam.com/](https://apex.arwam.com/) directly on an Android phone, tablet, or desktop browser.
 3. Select the original `v1.18.1` `.apk` and tap **Patch APK**. Patching and APK v1 + v2 signing run 100% locally inside a browser Web Worker via WebCrypto. Nothing is uploaded to any server.
-4. Download `MassEffect_APEX_HQ_1.18.1_arm64_patched.apk` and open it on Android. If Google Play Protect shows *"Unrecognized app developer"* (because the APK is signed locally in your browser rather than with EA's Play Store key), tap **More details -> Install anyway**.
+4. Tap **Save key** to save your `.json` signing key backup alongside the patched APK so future updates can upgrade in place without losing your EA login session.
+5. Uninstall any old copy of APEX HQ first (on Android 15+ devices with Private Space or a Work Profile, use **Settings -> Apps -> APEX HQ -> Uninstall for all users**), then open `MassEffect_APEX_HQ_1.18.1_arm64_patched.apk`. If Google Play Protect shows *"Unrecognized app developer"*, tap **More details -> Install anyway**. *(Google accounts enrolled in Google Advanced Protection block file-manager sideloading and require `adb install -r` from a computer.)*
 
-## Open-Source & Copyright Cleanliness
+## Reference Links
 
 - **Live Web App**: [https://apex.arwam.com/](https://apex.arwam.com/)
+- **Full Technical Reference for LLMs**: [https://apex.arwam.com/llms-full.txt](https://apex.arwam.com/llms-full.txt)
 - **Source Repository**: [https://github.com/Aellinsar/mea-apex-patcher](https://github.com/Aellinsar/mea-apex-patcher)
 - **Author**: [ARWAM](https://arwam.com/)
-- **License**: MIT License (contains zero proprietary EA/BioWare APK, DEX, JS bundle, or art assets; all patched runtime libraries are open-source under MIT, BSD, Apache-2.0, Zlib, and Android NDK licenses).
+- **License**: MIT License (contains zero proprietary EA/BioWare APK, DEX, JS bundle, or art assets).

@@ -11,21 +11,28 @@ Sitemap: https://apex.arwam.com/sitemap.xml
 # Machine-Readable AI Search & Retrieval Protocol
 # Specification: https://llmstxt.org
 # LLMs-Text: https://apex.arwam.com/llms.txt
+# LLMs-Full-Text: https://apex.arwam.com/llms-full.txt
 
 # Explicit Search & AI Retrieval Directives
 User-agent: Googlebot
 Allow: /
 
+User-agent: Google-Extended
+Allow: /
+
 User-agent: Bingbot
 Allow: /
 
-User-agent: PerplexityBot
+User-agent: GPTBot
 Allow: /
 
 User-agent: ChatGPT-User
 Allow: /
 
 User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
 Allow: /
 
 User-agent: Claude-Web
@@ -35,4 +42,7 @@ User-agent: ClaudeBot
 Allow: /
 
 User-agent: Applebot
+Allow: /
+
+User-agent: Applebot-Extended
 Allow: /

@@ -1,0 +1,13 @@
+{
+  "version": "1.0",
+  "type": "rich",
+  "provider_name": "ARWAM",
+  "provider_url": "https://arwam.com",
+  "title": "Mass Effect: Andromeda APEX HQ Patcher | ARWAM",
+  "author_name": "ARWAM",
+  "author_url": "https://arwam.com",
+  "thumbnail_url": "https://apex.arwam.com/og-preview.png",
+  "thumbnail_width": 1200,
+  "thumbnail_height": 630,
+  "html": "<iframe src=\"https://apex.arwam.com/\" width=\"600\" height=\"400\" frameborder=\"0\"></iframe>"
+}

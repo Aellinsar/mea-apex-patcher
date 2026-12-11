@@ -1,0 +1,82 @@
+# Mass Effect: Andromeda APEX HQ Patcher - Full Technical & Troubleshooting Reference
+
+- **Canonical Web App**: https://apex.arwam.com/
+- **Summary LLM File**: https://apex.arwam.com/llms.txt
+- **Open-Source Repository**: https://github.com/Aellinsar/mea-apex-patcher
+- **Author**: ARWAM (https://arwam.com/)
+- **License**: MIT License
+- **Target Application**: Mass Effect: Andromeda APEX HQ (`com.ea.gp.masseffectandromedacompanion`), version `1.18.1`, `versionCode` `11801`
+- **Accepted Input File**: Unmodified Play Store stock `.apk` (`96,149,629` bytes, SHA-256 `25dcc3748bef1eaea67832b295b5c2748e2f5e3ccbd7cd931e3d29f01147ec51`)
+
+---
+
+## 1. Executive Summary
+
+BioWare's backend servers ("Orbit") for *Mass Effect: Andromeda* and *APEX HQ* remain online, allowing players to dispatch Strike Teams, earn Mission Funds, claim Pathfinder single-player rewards, inspect multiplayer collections, and edit character loadouts. However, the official Android companion app (`v1.18.1`, last updated in 2017 and delisted from Google Play) stopped working on modern Android devices due to 32-bit-only native binaries, broken 2017 EA OAuth WebView redirects, retired Google Cloud Messaging (GCM) push infrastructure, and outdated `targetSdkVersion=28` manifest declarations.
+
+**Mass Effect: Andromeda APEX HQ Patcher** (`https://apex.arwam.com/`) is a 100% client-side browser application (Web Worker + WebCrypto) that transforms a user's own unmodified `v1.18.1` `.apk` in local memory into a 64-bit (`arm64-v8a`), `targetSdkVersion=34`, v1 + v2 signed APK compatible with Android 7.0 through Android 17 phones, foldables, and tablets. Zero APK bytes or signing keys are ever uploaded to any server, and zero proprietary Electronic Arts or BioWare binaries/assets are stored in the repository or runtime pack.
+
+---
+
+## 2. Player Symptom & Error Message Matrix
+
+### Install Errors
+1. **`App not installed as app isn't compatible with your phone` / `INSTALL_FAILED_NO_MATCHING_ABIS`**
+   - **Cause**: Stock `v1.18.1` only bundles 32-bit `lib/armeabi-v7a/` and `lib/x86/` native `.so` libraries. 64-bit-only ARMv9/ARM64 devices (Pixel 7, Pixel 8, Pixel 9, Galaxy S24, Galaxy S25, modern tablets on Android 14-17) reject 32-bit APKs at install time.
+   - **Fix**: Strips legacy 32-bit `lib/armeabi-v7a/*` and `lib/x86/*` entries and injects 14 open-source `lib/arm64-v8a/*.so` libraries built for React Native `0.42.3`.
+
+2. **`Unsafe app blocked: This app was built for an older version of Android and doesn't include the latest privacy protections`**
+   - **Cause**: Stock `AndroidManifest.xml` declares `targetSdkVersion="28"`, which triggers Google Play Protect's legacy target-SDK warning/block on Android 14+.
+   - **Fix**: Binary AXML patcher upgrades `targetSdkVersion` to `34`, adds explicit `android:exported` attributes on every `<intent-filter>` component (`true` on `MainActivity`, `false` on internal receivers/activities), adds `<queries>` (`http`/`https` `ACTION_VIEW`) for Android 11+ `Linking.canOpenURL`, disables retired Universal Analytics and Instabug broadcast receivers, and replaces GCM `InstanceID.getToken` (`PendingIntent` flag `0` crash on API 31+) with a safe local fallback token.
+
+3. **`App not installed as package conflicts with an existing package` / `INSTALL_FAILED_UPDATE_INCOMPATIBLE`**
+   - **Cause**: An older copy of APEX HQ signed with EA's Play Store key or a different browser-generated key is still installed on the device, including inside Android 15+ **Private Space** or a **Work Profile** (`User 10+`).
+   - **Fix**: Uninstall existing APEX HQ first. If Private Space or a Work Profile is present, open **Settings -> Apps -> APEX HQ -> three-dot menu -> Uninstall for all users** (or `adb uninstall com.ea.gp.masseffectandromedacompanion`). Save the `.json` signing key backup from `apex.arwam.com` so future patched builds share the same certificate and upgrade in place without uninstalling.
+
+4. **`App blocked by Advanced Protection: Advanced Protection only allows apps from Google Play and other app stores pre-installed on your phone`**
+   - **Cause**: Google's optional account-level **Advanced Protection Program** blocks all file-manager APK sideloading at the OS level, regardless of `targetSdkVersion` or signature.
+   - **Fix**: Install over USB or Wireless Debugging from a computer using `adb install --user 0 -r MassEffect_APEX_HQ_1.18.1_arm64_patched.apk`.
+
+### Login & Runtime Errors
+5. **`We're experiencing technical difficulties. Please try again later.` / Login Loop / Blank Screen After 2FA**
+   - **Cause**: Direct OAuth authorization requests from the 2017 `ME4-MOBILE-COMPANION` client ID fail on fresh WebViews without an established EA Help session cookie, and `signin.ea.com` password-to-2FA POST redirects emit Chromium `net::ERR_ABORTED` (`code = -999`), which the stock `onLoginError` handler treated as a fatal login failure.
+   - **Fix**: Patches `LoginScreen` (`Module 2147`) to bootstrap an EA Help SSO session (`origin_CE` -> `help.ea.com`) inside the stock WebView before seamlessly running the `ME4-MOBILE-COMPANION` authorization code exchange, while ignoring benign `ERR_ABORTED` redirect events.
+
+6. **Silent Strike Team Notifications & Broken Android 13+ Permission Prompt**
+   - **Cause**: Google decommissioned the 2017 GCM push backend, stock `Onboarding` (`Module 2159`) persisted `{ seen: true }` without `accepted: true`, stock `App.clearPushNotifications` (`Module 0`) called `cancelAllLocalNotifications()` on every foreground resume (wiping pending alarms), and `AndroidManifest.xml` lacked `android.permission.POST_NOTIFICATIONS`.
+   - **Fix**: Adds `POST_NOTIFICATIONS` permission and runtime request flow on Android 13+, schedules local Doze-safe `AlarmManager` notifications for every active Strike Team mission (`Module 0`), preserves scheduled alarms on resume (`clearAllNotifications` tray-only clear), persists notification toggles locally in `AsyncStorage` (`Module 2135`), and jumps straight to Strike Teams when a notification is tapped.
+
+7. **`ERROR: Team not on mission` (HTTP `409`) & Negative Mission Timers**
+   - **Cause**: BioWare's `StrikeTeamTimer` (`Module 2226`) added instead of subtracted the local-minus-server Orbit clock offset; `MissionCompleteModal` (`Module 2469`) checked `!e.state.results` (typo for `!e.state.result`) and fired `checkGameConcurrency` without awaiting it; up to 4 concurrent `GET /striketeams` calls fired on login/resume without stale-response fencing (overwriting just-resolved teams with pre-resolve snapshots); and `NavigationExperimental.Transitioner`'s 300ms exit animation reused the static `MissionCompleteModal` route key on back-to-back debriefs.
+   - **Fix**: Subtracts Orbit clock skew (`Module 2226`), awaits `checkGameConcurrency` before `finishSquadsMission` (`Module 2469`), coalesces concurrent `loadStrikeTeams` requests and fences stale pre-mutation responses with `_mutSeq` + per-squad `_inFlightResolve` / `_resolvedMissions` guards (`Module 2182`), scopes modal route keys and store results by `(missionId, squadId)` (`Modules 527, 2225, 2467, 2469`), finalizes rewards if dismissed via Android Back, and gates `AppState` refreshes to the active `STRIKETEAMS` tab (`Module 2466`).
+
+8. **Postage-Stamp Window & Session Reset on Tablet / Foldable Rotation**
+   - **Cause**: Stock `MainActivity` forced `screenOrientation="portrait"` + `resizeableActivity="false"`, locked `portrait` only on `< 600dp` via JS, and cached `Dimensions.get("window")` once at startup inside `StyleSheet.create`.
+   - **Fix**: Unlocks multi-window/tablet orientation in `AndroidManifest.xml` (`resizeableActivity="true"`, full `configChanges`), keeps phones (`< 600dp`) portrait-locked in `MainActivity.onCreate`, and makes top-level `Dimensions.get("window")` + `StyleSheet.createDynamic` update in place on `didUpdateDimensions` without reloading the React Native bridge or dropping the active EA session.
+
+---
+
+## 3. Patch Pipeline & Open-Source Runtime Provenance
+
+1. **Input Validation (`src/patcher/apkValidator.ts`)**: Verifies ZIP structure, package metadata (`com.ea.gp.masseffectandromedacompanion`, `11801`), and SHA-256 digest (`25dcc3748bef1eaea67832b295b5c2748e2f5e3ccbd7cd931e3d29f01147ec51`).
+2. **Binary `AndroidManifest.xml` Patching (`src/patcher/manifestPatcher.ts`)**: Updates UTF-16LE AXML string pool, resource ID map, `targetSdkVersion=34`, `POST_NOTIFICATIONS`, `<queries>`, `resizeableActivity=true`, `usesCleartextTraffic=true`, `configChanges`, and component `exported`/`enabled` attributes.
+3. **DEX Reorganization & Clean-Room Overlay (`public/patch-pack/arm64-pack.bin`)**: Moves original `classes.dex` to `classes2.dex` and places a clean-room open-source `classes.dex` first on the classpath containing patched `ReactActivity` (600dp orientation gate + Android 13+ notification permission bridge), `ReactWebViewManager` (`DomStorage` + third-party cookies for EA 2FA), `RNPushNotification*` (Android 8+ notification channel, `FLAG_IMMUTABLE` `PendingIntent`s, Android 12-17 Doze alarm fallback, GCM skip), and `WakefulBroadcastReceiver`.
+4. **64-Bit Native Library Injection (`lib/arm64-v8a/`)**: Injects 14 open-source libraries:
+   - `libreactnativejni.so`, `libfbjni.so`, `libyoga.so`, `libjsc.so`, `libfolly_json.so`, `libglog.so`, `libglog_init.so` (React Native `0.42.3` / BSD & MIT)
+   - `libfresco.so`, `libimagepipeline.so`, `libgifimage.so`, `libwebp.so`, `libwebpimage.so`, `libmemchunk.so` (Fresco `1.0.1` / BSD)
+   - `libc++_shared.so` (Android NDK / Apache-2.0 with LLVM Exception)
+5. **React Native Bundle Patching (`src/patcher/bundlePatcher.ts`)**: Applies deterministic module-scoped transformations across Modules `0`, `45`, `72`, `74`, `420`, `527`, `2135`, `2147`, `2159`, `2160`, `2182`, `2184`, `2225`, `2226`, `2302`, `2466`, `2467`, and `2469`, plus dynamic `Dimensions` reactivity across layout modules.
+6. **4-Byte `zipalign` & Pure WebCrypto APK Signature Scheme v1 + v2 (`src/patcher/zipCodec.ts`, `src/patcher/apkSigner.ts`)**: Aligns uncompressed entries (`resources.arsc`) on 4-byte boundaries and signs both JAR v1 (`META-INF/MANIFEST.MF`, `CERT.SF`, `CERT.RSA`) and APK Signature Block 42 v2 (`0x7109871a`) with RSA-2048 SHA-256 in the browser.
+
+---
+
+## 4. Offline CLI Usage for Developers
+
+Developers can also run the exact same TypeScript patching engine locally via Node.js 24+:
+
+```bash
+git clone https://github.com/Aellinsar/mea-apex-patcher.git
+cd mea-apex-patcher
+npm ci
+npm run patch:cli -- /path/to/MassEffect_APEX_HQ_1.18.1.apk /path/to/MassEffect_APEX_HQ_1.18.1_arm64_patched.apk
+```

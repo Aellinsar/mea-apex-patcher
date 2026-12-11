@@ -1,0 +1,49 @@
+{
+  "name": "Mass Effect: Andromeda APEX HQ Patcher",
+  "short_name": "APEX HQ Patcher",
+  "description": "Free in-browser patcher for Mass Effect: Andromeda APEX HQ v1.18.1 on 64-bit Android 14-17, restoring EA 2FA login and Strike Team notifications.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#05070a",
+  "theme_color": "#05070a",
+  "orientation": "any",
+  "categories": ["games", "utilities"],
+  "icons": [
+    {
+      "src": "/favicon-48x48.png",
+      "sizes": "48x48",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/og-preview.png",
+      "sizes": "1200x630",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Mass Effect: Andromeda APEX HQ Patcher on Desktop"
+    },
+    {
+      "src": "/mobile-preview.png",
+      "sizes": "458x836",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Mass Effect: Andromeda APEX HQ Patcher on Mobile"
+    }
+  ]
+}
